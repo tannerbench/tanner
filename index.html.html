@@ -1,0 +1,2452 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔢 NUMBER 1024</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Mono:wght@400;700&display=swap');
+
+  /* ===== デフォルト: 明るいライトテーマ ===== */
+  :root {
+    --bg: #f0f4ff;
+    --bg2: #e4eaf8;
+    --panel: rgba(255,255,255,.75);
+    --border: rgba(100,120,200,.2);
+    --accent: #5046e5;
+    --accent2: #0099cc;
+    --text: #1a1a3a;
+    --text-dim: #7880aa;
+    --glow: 0 2px 12px rgba(80,70,229,.25);
+    --canvas-bg1: #eef1fc;
+    --canvas-bg2: #dde4f8;
+    --wall-color: rgba(80,100,200,.18);
+    --ceiling-color: rgba(80,100,220,.4);
+  }
+  .theme-sunset {
+    --bg: #fff5ee;
+    --bg2: #fde8d8;
+    --panel: rgba(255,255,255,.78);
+    --border: rgba(200,100,50,.2);
+    --accent: #e05c10;
+    --accent2: #cc7700;
+    --text: #2a1200;
+    --text-dim: #aa6633;
+    --glow: 0 2px 12px rgba(224,92,16,.25);
+    --canvas-bg1: #fff8f2;
+    --canvas-bg2: #fde8d0;
+    --wall-color: rgba(200,100,30,.18);
+    --ceiling-color: rgba(200,100,30,.4);
+  }
+  .theme-forest {
+    --bg: #f0fff4;
+    --bg2: #d8f5e4;
+    --panel: rgba(255,255,255,.78);
+    --border: rgba(30,160,80,.2);
+    --accent: #0a9448;
+    --accent2: #00aa66;
+    --text: #001a0d;
+    --text-dim: #448866;
+    --glow: 0 2px 12px rgba(10,148,72,.25);
+    --canvas-bg1: #edfff4;
+    --canvas-bg2: #d0f0e0;
+    --wall-color: rgba(20,140,60,.18);
+    --ceiling-color: rgba(20,140,60,.4);
+  }
+  .theme-cherry {
+    --bg: #fff0f8;
+    --bg2: #fdd8ee;
+    --panel: rgba(255,255,255,.78);
+    --border: rgba(200,50,140,.2);
+    --accent: #cc1177;
+    --accent2: #ee44aa;
+    --text: #2a001a;
+    --text-dim: #aa4488;
+    --glow: 0 2px 12px rgba(200,20,120,.25);
+    --canvas-bg1: #fff0fa;
+    --canvas-bg2: #fcd8ee;
+    --wall-color: rgba(180,40,120,.18);
+    --ceiling-color: rgba(180,40,120,.4);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body {
+    background: linear-gradient(135deg, var(--bg) 0%, var(--bg2) 100%);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    overflow-x: hidden; transition: background .4s, color .4s;
+  }
+
+  .game-wrapper {
+    position: relative; z-index: 1;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; justify-content: center;
+    padding: 10px; width: 100%; max-width: 1080px;
+  }
+
+  /* 常設ランキングサイドバー */
+  .ranking-side { display:flex; flex-direction:column; width:210px; flex-shrink:0; order:-1; }
+  .ranking-side-box { display:flex; flex-direction:column; gap:6px; min-height:0; }
+  .ranking-side .ranking-list { max-height:396px; }
+  @media (max-width: 900px) {
+    .ranking-side { order:10; width:100%; max-width:400px; margin:0 auto; }
+    .ranking-side .ranking-list { max-height:200px; }
+  }
+
+  /* ===== スマホ向けレイアウト ===== */
+  .merge-order-toggle { display:none; }
+  .scroll-hint { display:none; }
+  @media (max-width: 480px) {
+    body { padding:0; }
+    .game-wrapper { padding:8px 6px; gap:8px; }
+    .game-center  { order:-2; width:100%; }
+    .left-panel   { order:-1; width:100%; max-width:340px; margin:0 auto; }
+    .right-panel  { order:1;  width:100%; max-width:340px; margin:0 auto; }
+    .ranking-side { max-width:340px; }
+
+    /* 文字・要素を全体的に大きく読みやすく */
+    .panel-label { font-size:9.5px; letter-spacing:1.5px; margin-bottom:7px; }
+    .score-value { font-size:26px; }
+    .best-value  { font-size:15px; }
+    .combo-display { font-size:22px; }
+    .tip-text { font-size:10px; line-height:1.9; }
+    .sound-btn { font-size:12px; padding:9px; }
+    .theme-btn { font-size:9px; padding:8px 4px; }
+    .evo-name { font-size:10.5px; }
+    .evo-pts  { font-size:9px; }
+    .next-name { font-size:10.5px; }
+    .rank-name, .rank-score { font-size:12px; }
+    .ranking-mode { font-size:9px; padding:5px 6px; }
+    .go-title { font-size:22px; }
+    .go-score { font-size:15px; }
+    .name-input { font-size:14px; padding:9px 10px; }
+    .restart-btn { font-size:13px; padding:10px 28px; }
+    #missionQuestion { font-size:15px; }
+    #missionChoices button { font-size:12px; padding:10px 4px; }
+
+    /* PLAYERボックスの中身が縮こまらないように */
+    #playerNameDisplay { font-size:14px; }
+
+    /* ゲーム画面を全体表示するため、MERGE ORDERは折りたたみ式に（初期は非表示） */
+    .merge-order-header { cursor:pointer; display:flex; align-items:center; justify-content:space-between; }
+    .merge-order-toggle { display:inline-block; font-size:11px; color:var(--accent); transition:transform .25s ease; }
+    .merge-order-toggle.open { transform:rotate(180deg); }
+    #mergeOrderPanel { padding-bottom:8px; }
+    #mergeOrderPanel .evo-chain { max-height:0; overflow:hidden; transition:max-height .3s ease; }
+    #mergeOrderPanel.open .evo-chain { max-height:1000px; margin-top:4px; }
+
+    /* ランキングは下にスクロールすると現れることを知らせるヒント */
+    .scroll-hint { display:block; text-align:center; font-size:10.5px; color:var(--text-dim); margin-top:2px; animation:hintBounce 1.6s ease-in-out infinite; }
+    @keyframes hintBounce { 0%,100%{ transform:translateY(0); opacity:.55; } 50%{ transform:translateY(4px); opacity:1; } }
+  }
+
+  .panel-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 11px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 2px 12px rgba(0,0,0,.07);
+  }
+  .panel-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 8px; letter-spacing: 2px;
+    color: var(--text-dim); text-transform: uppercase; margin-bottom: 6px;
+  }
+
+  /* LEFT */
+  .left-panel { display:flex; flex-direction:column; gap:8px; width:132px; flex-shrink:0; }
+  .score-value { font-family:'Orbitron',sans-serif; font-size:22px; font-weight:900; color:var(--accent); line-height:1; }
+  .best-value  { font-family:'Orbitron',sans-serif; font-size:13px; font-weight:700; color:var(--accent2); }
+  .combo-display { font-family:'Orbitron',sans-serif; font-size:20px; font-weight:900; color:var(--accent); text-align:center; min-height:26px; transition:transform .15s; }
+  .theme-btns { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+  .theme-btn {
+    padding:5px 2px; border-radius:7px;
+    border:1px solid var(--border);
+    background: var(--panel);
+    color: var(--text-dim); font-size:7px; cursor:pointer;
+    text-align:center; transition:all .2s;
+    font-family:'Space Mono',monospace; font-weight:700;
+  }
+  .theme-btn:hover,.theme-btn.active {
+    border-color:var(--accent); color:var(--accent);
+    background: rgba(255,255,255,.95);
+    box-shadow: var(--glow);
+  }
+  .sound-btn {
+    width:100%; padding:6px; border-radius:7px;
+    border:1px solid var(--border); background:var(--panel);
+    color:var(--text); font-size:10px; cursor:pointer;
+    transition:all .2s; font-family:'Space Mono',monospace;
+    box-shadow: 0 1px 4px rgba(0,0,0,.05);
+  }
+  .sound-btn:hover { border-color:var(--accent); }
+  .tip-text { font-size:8.5px; color:var(--text-dim); line-height:1.8; }
+
+  /* CENTER */
+  .game-center { flex:1; display:flex; flex-direction:column; align-items:center; gap:7px; min-width:0; }
+  .game-title {
+    font-family:'Orbitron',sans-serif; font-size:17px; font-weight:900;
+    letter-spacing:3px; color:var(--accent); text-align:center;
+    text-shadow: var(--glow);
+  }
+  #canvas-container { position:relative; cursor:crosshair; user-select:none; }
+  #gameCanvas { display:block; border-radius:10px; border:2px solid var(--border); box-shadow:0 4px 20px rgba(0,0,0,.1); }
+  #gameOver {
+    display:none; position:absolute; inset:0;
+    background:rgba(255,255,255,.9);
+    border-radius:10px; flex-direction:column;
+    align-items:center; justify-content:center;
+    gap:14px; backdrop-filter:blur(10px);
+  }
+  #gameOver.show { display:flex; }
+  .go-title { font-family:'Orbitron',sans-serif; font-size:24px; font-weight:900; color:var(--accent); }
+  .go-score  { font-family:'Orbitron',sans-serif; font-size:14px; color:var(--accent2); }
+  .restart-btn {
+    padding:9px 26px; background:var(--accent); color:#fff;
+    border:none; border-radius:9px;
+    font-family:'Orbitron',sans-serif; font-size:12px; font-weight:700;
+    cursor:pointer; letter-spacing:2px; transition:all .2s; box-shadow:var(--glow);
+  }
+  .restart-btn:hover { transform:scale(1.06); }
+  .merge-popup {
+    position:absolute; pointer-events:none;
+    font-family:'Orbitron',sans-serif; font-weight:700; font-size:12px;
+    text-shadow:0 0 8px currentColor;
+    animation:floatUp .9s ease-out forwards; z-index:10; transform:translateX(-50%);
+  }
+  @keyframes floatUp {
+    0%   { opacity:1; transform:translateX(-50%) translateY(0) scale(1); }
+    100% { opacity:0; transform:translateX(-50%) translateY(-50px) scale(1.3); }
+  }
+
+  /* RIGHT */
+  .right-panel { display:flex; flex-direction:column; gap:8px; width:148px; flex-shrink:0; }
+  .next-box { display:flex; flex-direction:column; align-items:center; gap:5px; }
+  .next-name { font-family:'Orbitron',sans-serif; font-size:9px; color:var(--accent); letter-spacing:1px; }
+  .evo-chain { display:flex; flex-direction:column; }
+  .evo-item { display:flex; align-items:center; gap:6px; padding:3px 5px; border-radius:7px; transition:all .3s; }
+  .evo-item.unlocked { background:rgba(80,70,229,.07); }
+  .evo-item.current-next { background:rgba(80,70,229,.15); border:1px solid rgba(80,70,229,.35); }
+  .evo-canvas-wrap { width:26px; height:26px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+  .evo-info { flex:1; min-width:0; }
+  .evo-name { font-size:9px; color:var(--text); font-weight:700; line-height:1.2; font-family:'Orbitron',sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .evo-item:not(.unlocked) .evo-name { color:var(--text-dim); }
+  .evo-pts { font-size:7.5px; color:var(--accent); font-family:'Orbitron',sans-serif; }
+  .evo-arrow { text-align:center; font-size:7px; color:var(--text-dim); line-height:1; opacity:.35; }
+
+  /* 数列ラベル */
+  .series-label {
+    font-family:'Orbitron',sans-serif; font-size:8px; font-weight:700;
+    color:var(--accent2); letter-spacing:1px; text-align:center;
+    margin-top:2px;
+  }
+
+  /* ===== RANKING ===== */
+  .live-dot {
+    display:inline-block; width:6px; height:6px; border-radius:50%;
+    background:#ff3b3b; margin-right:4px; vertical-align:middle;
+    animation:livePulse 1.4s ease-in-out infinite;
+  }
+  @keyframes livePulse { 0%,100%{opacity:1;} 50%{opacity:.25;} }
+
+  .ranking-modal {
+    display:none; position:fixed; inset:0; z-index:100;
+    background:rgba(20,20,40,.55); backdrop-filter:blur(4px);
+    align-items:center; justify-content:center; padding:16px;
+  }
+  .ranking-modal.show { display:flex; }
+  .ranking-box {
+    width:100%; max-width:340px; max-height:80vh;
+    background:var(--panel); border:1px solid var(--border);
+    border-radius:14px; padding:14px 16px; backdrop-filter:blur(10px);
+    box-shadow:0 8px 32px rgba(0,0,0,.3);
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .ranking-header { display:flex; align-items:center; justify-content:space-between; }
+  .ranking-title {
+    font-family:'Orbitron',sans-serif; font-size:13px; font-weight:900;
+    color:var(--accent); letter-spacing:1px;
+    display:flex; align-items:center;
+  }
+  .ranking-close {
+    background:none; border:none; color:var(--text-dim); font-size:16px;
+    cursor:pointer; line-height:1; padding:2px 6px; border-radius:6px;
+  }
+  .ranking-close:hover { color:var(--text); background:rgba(0,0,0,.06); }
+  .ranking-list { overflow-y:auto; display:flex; flex-direction:column; gap:4px; max-height:50vh; }
+  .ranking-row {
+    display:flex; flex-direction:column; gap:2px;
+    padding:6px 8px; border-radius:8px;
+    background:rgba(120,130,200,.08); font-size:11px;
+  }
+  .ranking-row.top3 { background:rgba(255,180,0,.14); }
+  .ranking-row.me { border:1px solid var(--accent); background:rgba(80,70,229,.12); }
+  .me-tag { font-size:7px; color:var(--accent); border:1px solid var(--accent); border-radius:4px; padding:0 3px; margin-left:3px; vertical-align:middle; flex-shrink:0; }
+  .ranking-row-top { display:flex; align-items:center; gap:6px; min-width:0; }
+  .rank-pos { width:18px; flex-shrink:0; font-family:'Orbitron',sans-serif; font-weight:700; text-align:center; color:var(--text-dim); font-size:11px; }
+  .ranking-row.top3 .rank-pos { font-size:14px; }
+  .rank-name { flex:1; min-width:0; font-weight:700; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rank-score { font-family:'Orbitron',sans-serif; font-weight:700; color:var(--accent2); font-size:11px; text-align:right; }
+  .ranking-empty { font-size:11px; color:var(--text-dim); text-align:center; padding:16px 0; }
+  .ranking-updated { font-size:8px; color:var(--text-dim); text-align:right; }
+  .ranking-mode {
+    font-size:7.5px; padding:3px 6px; border-radius:6px; text-align:center;
+    letter-spacing:.5px; font-weight:700;
+  }
+  .ranking-mode.cloud { background:rgba(0,180,120,.15); color:#008855; }
+  .ranking-mode.local { background:rgba(60,120,220,.15); color:#2a5fcc; }
+  .ranking-mode.firebase { background:rgba(255,140,0,.18); color:#cc6600; }
+  .ranking-mode.off { background:rgba(200,60,60,.15); color:#cc2222; }
+
+  .name-entry { display:flex; gap:6px; align-items:center; }
+  .name-input {
+    flex:1; padding:7px 9px; border-radius:8px; border:1px solid var(--border);
+    background:rgba(255,255,255,.8); color:var(--text); font-family:'Space Mono',monospace;
+    font-size:11px; outline:none;
+  }
+  .name-input:focus { border-color:var(--accent); }
+  .rank-result { font-size:10.5px; color:var(--accent); text-align:center; min-height:14px; font-weight:700; }
+  .go-player { font-size:10px; color:var(--text-dim); margin-top:-6px; }
+  @keyframes rankFlash { 0%{box-shadow:0 0 0 2px var(--accent2);} 100%{box-shadow:0 2px 12px rgba(0,0,0,.07);} }
+  .ranking-side-box.flash { animation:rankFlash 1s ease-out; }
+
+  /* ===== MISSION TIMER ===== */
+  .mission-timer-track {
+    width:100%; height:7px; border-radius:5px; overflow:hidden;
+    background:rgba(120,130,200,.15);
+  }
+  .mission-timer-fill {
+    height:100%; width:100%; border-radius:5px;
+    background:linear-gradient(90deg,var(--accent2),var(--accent));
+    transform-origin:left center;
+    transition:width 1s linear, background-color .3s;
+  }
+  .mission-timer-fill.warn { background:linear-gradient(90deg,#ff9500,#ff3b3b); }
+  .mission-timer-num {
+    font-family:'Orbitron',sans-serif; font-weight:900; font-size:13px;
+    color:var(--text-dim); margin-top:-6px;
+  }
+
+  /* ===== コンボ演出（画面シェイク＋グロー） ===== */
+  @keyframes comboShakeSm{0%{transform:translate(0,0);}25%{transform:translate(-2px,1px);}50%{transform:translate(2px,-2px);}75%{transform:translate(-1px,2px);}100%{transform:translate(0,0);}}
+  @keyframes comboShakeMd{0%{transform:translate(0,0);}20%{transform:translate(-5px,3px);}40%{transform:translate(5px,-4px);}60%{transform:translate(-4px,4px);}80%{transform:translate(4px,-2px);}100%{transform:translate(0,0);}}
+  @keyframes comboShakeLg{0%{transform:translate(0,0);}15%{transform:translate(-8px,5px);}30%{transform:translate(8px,-6px);}45%{transform:translate(-7px,6px);}60%{transform:translate(7px,-5px);}75%{transform:translate(-5px,4px);}90%{transform:translate(4px,-3px);}100%{transform:translate(0,0);}}
+  #canvas-container.shake-sm{animation:comboShakeSm .3s ease;}
+  #canvas-container.shake-md{animation:comboShakeMd .4s ease;}
+  #canvas-container.shake-lg{animation:comboShakeLg .55s ease;}
+  #canvas-container.combo-glow{
+    box-shadow:0 0 0 3px var(--combo-glow-color,#ffdd55aa),0 0 34px 8px var(--combo-glow-color,#ffdd55aa);
+    transition:box-shadow .18s ease-out;
+  }
+  #canvas-container.merge-flash::after{
+    content:''; position:absolute; inset:0; background:var(--merge-flash-color,#ffffff55);
+    pointer-events:none; animation:mergeFlashFade .26s ease-out; border-radius:inherit;
+  }
+  @keyframes mergeFlashFade{0%{opacity:1;}100%{opacity:0;}}
+
+  /* ===== ステージバナー ===== */
+  .stage-banner{
+    position:absolute; left:50%; top:14px; transform:translate(-50%,-24px);
+    background:linear-gradient(135deg,rgba(25,20,45,.9),rgba(70,45,110,.9));
+    color:#fff; font-family:'Orbitron',sans-serif; font-weight:900; font-size:11px;
+    padding:9px 16px; border-radius:20px; letter-spacing:1px; white-space:nowrap;
+    opacity:0; transition:opacity .4s ease,transform .4s ease; pointer-events:none; z-index:40;
+    box-shadow:0 4px 20px rgba(0,0,0,.35);
+  }
+  .stage-banner.show{opacity:1; transform:translate(-50%,0);}
+
+  /* ===== 1024達成メガバナー ===== */
+  .mega-banner{
+    position:absolute; left:50%; top:38%; transform:translate(-50%,-50%) scale(0.5);
+    font-family:'Orbitron',sans-serif; font-weight:900; font-size:20px;
+    color:#fff; text-shadow:0 0 12px #ffd700,0 0 28px #ff8c00,0 2px 4px rgba(0,0,0,.5);
+    opacity:0; letter-spacing:.5px; white-space:nowrap; pointer-events:none; z-index:45;
+    transition:opacity .35s ease, transform .35s cubic-bezier(.34,1.56,.64,1);
+  }
+  .mega-banner.show{ opacity:1; transform:translate(-50%,-50%) scale(1.05); }
+  .stage-value{font-family:'Orbitron',sans-serif; font-weight:900; font-size:13px; color:var(--accent2); letter-spacing:.5px;}
+
+  /* ===== 実績トースト＆一覧 ===== */
+  .achievement-toast{
+    position:absolute; left:50%; bottom:14px; transform:translate(-50%,24px);
+    display:flex; align-items:center; gap:10px;
+    background:linear-gradient(135deg,#2d2350,#4d2f7a);
+    color:#fff; padding:9px 16px; border-radius:16px;
+    opacity:0; transition:opacity .4s ease,transform .4s ease; pointer-events:none; z-index:41;
+    box-shadow:0 4px 20px rgba(0,0,0,.4); max-width:230px;
+  }
+  .achievement-toast.show{opacity:1; transform:translate(-50%,0);}
+  .ach-icon{font-size:24px; flex-shrink:0;}
+  .ach-title{font-size:9px; opacity:.75; letter-spacing:1px;}
+  .ach-name{font-size:12px; font-weight:900; font-family:'Orbitron',sans-serif;}
+  .ach-row{display:flex; align-items:center; gap:10px; padding:9px 11px; border-radius:12px; background:rgba(120,130,200,.09);}
+  .ach-row.locked{opacity:.4;}
+  .ach-row-icon{font-size:24px; width:32px; text-align:center; flex-shrink:0;}
+  .ach-row-name{font-size:12.5px; font-weight:900; font-family:'Orbitron',sans-serif; color:var(--text);}
+  .ach-row-desc{font-size:10px; color:var(--text-dim); margin-top:2px; line-height:1.4;}
+</style>
+</head>
+<body>
+<div class="game-wrapper">
+  <!-- RANKING SIDEBAR (常設) -->
+  <div class="ranking-side">
+    <div class="panel-box ranking-side-box" id="rankingSideBox" style="flex:1;">
+      <div class="panel-label" style="display:flex;align-items:center;justify-content:space-between;">
+        <span><span class="live-dot"></span>RANKING</span>
+        <button class="ranking-close" style="font-size:10px;" onclick="renderRanking()" title="今すぐ更新">🔄</button>
+      </div>
+      <div class="ranking-mode" id="rankingMode"></div>
+      <div class="ranking-list" id="rankingList">読み込み中...</div>
+      <div class="ranking-updated" id="rankingUpdated"></div>
+    </div>
+  </div>
+
+  <!-- LEFT -->
+  <div class="left-panel">
+    <div class="panel-box">
+      <div class="panel-label">PLAYER</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+        <div class="best-value" id="playerNameDisplay" style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">—</div>
+        <button class="ranking-close" style="font-size:11px;flex-shrink:0;" onclick="openNameEdit()" title="ニックネームを変更">✎</button>
+      </div>
+    </div>
+    <div class="panel-box"><div class="panel-label">SCORE</div><div class="score-value" id="scoreDisplay">0</div></div>
+    <div class="panel-box"><div class="panel-label">BEST</div><div class="best-value" id="bestDisplay">0</div></div>
+    <div class="panel-box"><div class="panel-label">COMBO</div><div class="combo-display" id="comboDisplay"></div></div>
+    <div class="panel-box"><div class="panel-label">STAGE</div><div class="stage-value" id="stageDisplay">DAWN SKY</div></div>
+    <div class="panel-box">
+      <div class="panel-label">THEME</div>
+      <div class="theme-btns">
+        <button class="theme-btn" data-theme="" onclick="setTheme('',this)">☁ SKY</button>
+        <button class="theme-btn" data-theme="sunset" onclick="setTheme('sunset',this)">🌅 SUNSET</button>
+        <button class="theme-btn" data-theme="forest" onclick="setTheme('forest',this)">🌿 FOREST</button>
+        <button class="theme-btn" data-theme="cherry" onclick="setTheme('cherry',this)">🌸 CHERRY</button>
+      </div>
+    </div>
+    <button class="sound-btn" id="soundBtn" onclick="toggleSound()">🔊 SOUND ON</button>
+    <div class="panel-box">
+      <div class="panel-label">BGM (ステージ連動・自動)</div>
+      <div class="stage-value" id="bgmNowPlaying" style="font-size:12px;">🌙 AMBIENT</div>
+      <button class="sound-btn" id="bgmBtn" onclick="toggleBgm()" style="margin-top:8px;width:100%;">🎵 BGM ON</button>
+    </div>
+    <button class="sound-btn" onclick="openAchievements()">🏆 実績一覧</button>
+    <div class="panel-box"><div class="panel-label">HOW TO PLAY</div><div class="tip-text">クリックでボールを落とす<br><br>同じ数字が合体→2倍！<br><br>1024を目指そう🎯</div></div>
+  </div>
+
+
+  <!-- CENTER -->
+  <div class="game-center">
+    <div class="game-title">🔢 NUMBER 1024</div>
+    <div id="canvas-container">
+      <canvas id="gameCanvas"></canvas>
+      <div id="gameOver">
+        <div class="go-title">GAME OVER</div>
+        <div class="go-score" id="goScore"></div>
+        <div class="go-player" id="goPlayerLabel"></div>
+        <div class="rank-result" id="rankResult"></div>
+        <button class="restart-btn" onclick="restartGame()">RESTART</button>
+      </div>
+    </div>
+    <div class="scroll-hint" id="scrollHint">↓ 下にスクロールするとランキングが見られます</div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right-panel">
+    <div class="panel-box">
+      <div class="panel-label">NEXT</div>
+      <div class="next-box">
+        <canvas id="nextBigCanvas" width="72" height="72"></canvas>
+        <div class="next-name" id="nextName">—</div>
+      </div>
+    </div>
+    <div class="panel-box" id="mergeOrderPanel" style="flex:1;overflow-y:auto;">
+      <div class="panel-label merge-order-header" onclick="toggleMergeOrder()">
+        <span>MERGE ORDER</span>
+        <span class="merge-order-toggle" id="mergeOrderToggle">▼</span>
+      </div>
+      <div class="evo-chain" id="evoChain"></div>
+    </div>
+  </div>
+</div>
+
+<!-- START / NAME REGISTRATION MODAL -->
+<div class="ranking-modal show" id="startModal" onclick="if(event.target===this)closeStartModal()">
+  <div class="ranking-box" style="text-align:center;align-items:center;position:relative;">
+    <button class="ranking-close" id="startCloseBtn" style="position:absolute;top:2px;right:2px;display:none;" onclick="closeStartModal()">✕</button>
+    <div class="ranking-title" style="justify-content:center;font-size:17px;width:100%;">🔢 NUMBER 1024</div>
+    <div style="font-size:11px;color:var(--text-dim);line-height:1.7;">
+      ニックネームを登録してゲームスタート！<br>ランキングにこの名前で記録されます
+    </div>
+    <div class="name-entry" style="width:100%;margin-top:4px;">
+      <input type="text" id="startNameInput" class="name-input" maxlength="10" placeholder="ニックネームを入力" onkeydown="if(event.key==='Enter')startGame()">
+    </div>
+    <div class="rank-result" id="startError"></div>
+    <button class="restart-btn" style="margin-top:2px;" onclick="startGame()">ゲームスタート ▶</button>
+  </div>
+</div>
+
+<!-- MISSION MODAL (2分ごとに出題) -->
+<div class="ranking-modal" id="missionModal">
+  <div class="ranking-box" style="text-align:center;align-items:center;gap:12px;">
+    <div class="ranking-title" style="justify-content:center;font-size:15px;width:100%;">🎯 MISSION</div>
+    <div class="mission-timer-track"><div class="mission-timer-fill" id="missionTimerFill"></div></div>
+    <div class="mission-timer-num" id="missionTimerNum">7</div>
+    <div id="missionQuestion" style="font-family:'Orbitron',sans-serif;font-size:17px;font-weight:900;color:var(--text);line-height:1.6;"></div>
+    <div id="missionChoices" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;"></div>
+    <div class="rank-result" id="missionResult"></div>
+  </div>
+</div>
+
+<!-- ACHIEVEMENTS MODAL -->
+<div class="ranking-modal" id="achievementsModal">
+  <div class="ranking-box" style="text-align:left;align-items:stretch;">
+    <div class="ranking-title" style="justify-content:space-between;width:100%;">
+      <span>🏆 実績</span>
+      <span style="cursor:pointer;font-size:16px;" onclick="closeAchievements()">✕</span>
+    </div>
+    <div id="achievementsList" style="display:flex;flex-direction:column;gap:8px;width:100%;max-height:340px;overflow-y:auto;"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   🔧 友達と別々のパソコンでランキングを共有する方法（無料 / Firebase）
+   ------------------------------------------------------------
+   設定しなくてもゲームは通常通り遊べます（この端末内だけのローカル
+   ランキングとして動作します）。別々のパソコンにいる友達とリアルタイムで
+   ランキングを共有したい場合は、以下の手順で無料のFirebaseを設定してください。
+
+   1. https://console.firebase.google.com/ にGoogleアカウントでログイン
+   2.「プロジェクトを追加」から新規プロジェクトを作成
+      （Googleアナリティクスは不要ならOFFでOK）
+   3. 左メニュー「構築」→「Realtime Database」→「データベースを作成」
+      - ロケーションは任意（asia-southeast1 など）
+      - ルールは「テストモードで開始」を選択（下の推奨ルールに後で置き換え）
+   4. 左上の歯車アイコン →「プロジェクトの設定」→「マイアプリ」
+      →「</>」(ウェブアプリ) を選び、アプリを登録（Hostingは不要）
+   5. 表示された firebaseConfig の値を、下の FIREBASE_CONFIG にコピー＆貼り付け
+   6. このHTMLファイルを保存。友達のパソコンでも「同じ値を設定した同じファイル」
+      を開けば、スコアがリアルタイムで共有されます
+
+   ※ apiKeyなどをHTMLに直接書くのはFirebaseでは一般的な使い方です
+     （秘密鍵ではなく、後述のセキュリティルールでアクセス制御します）。
+
+   ★ セキュリティルールについて
+   「テストモード」は30日で期限切れになり、誰でも自由に読み書きできる設定です。
+   Realtime Database の「ルール」タブで下記に置き換えると、leaderboard配下だけ
+   読み書きできるように制限できます（認証なしで誰でも書き込める簡易ルールです。
+   荒らし対策をしっかりしたい場合はFirebase Authenticationの併用をご検討ください）：
+
+   {
+     "rules": {
+       "leaderboard": {
+         ".read": true,
+         ".write": true,
+         "$playerId": {
+           ".validate": "newData.hasChildren(['name','score','date'])"
+         }
+       }
+     }
+   }
+   ============================================================ */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAqjYy2AAsMbwAQ6TtNCWjj1KzcN1sUUFo",
+  authDomain: "number-1024.firebaseapp.com",
+  databaseURL: "https://number-1024-default-rtdb.firebaseio.com",
+  projectId: "number-1024"
+};
+
+// =============================================
+// BALLS: 2の累乗 1→2→4→…→1024 (11個)
+// =============================================
+const PALETTE = [
+  {bg:['#ff6b6b','#cc1a1a'],text:'#fff'},
+  {bg:['#ff9f43','#cc5500'],text:'#fff'},
+  {bg:['#ffd32a','#aa8800'],text:'#333'},
+  {bg:['#0be881','#007744'],text:'#fff'},
+  {bg:['#00d2d3','#006688'],text:'#fff'},
+  {bg:['#48dbfb','#0077aa'],text:'#fff'},
+  {bg:['#a29bfe','#4433cc'],text:'#fff'},
+  {bg:['#fd79a8','#bb1166'],text:'#fff'},
+  {bg:['#6c5ce7','#3a1faa'],text:'#fff'},
+  {bg:['#00b894','#006644'],text:'#fff'},
+  {bg:['#fdcb6e','#cc7700'],text:'#333'},
+];
+const BALL_VALUES = [1,2,4,8,16,32,64,128,256,512,1024];
+const R_MIN=14, R_MAX=67, N=BALL_VALUES.length;
+const PLANETS = BALL_VALUES.map((v,i)=>({
+  name: String(v),
+  r: Math.round(R_MIN+(R_MAX-R_MIN)*i/(N-1)),
+  pts: v,
+  color: PALETTE[i].bg[0],
+  colorIdx: i,
+}));
+
+// =============================================
+// MATTER.JS
+// =============================================
+const{Engine,Runner,Bodies,Body,Events,Composite}=Matter;
+const CANVAS_W=270,CANVAS_H=430,WALL_T=18,DROP_Y=28,CEILING_Y=60;
+const engine=Engine.create({gravity:{y:1.6}});
+const world=engine.world;
+Runner.run(Runner.create(),engine);
+
+(function buildWalls(){
+  const o={isStatic:true,label:'wall',render:{fillStyle:'transparent'}};
+  Composite.add(world,[
+    Bodies.rectangle(CANVAS_W/2,CANVAS_H+WALL_T/2,CANVAS_W+WALL_T*2,WALL_T,o),
+    Bodies.rectangle(-WALL_T/2,(CANVAS_H+CEILING_Y)/2,WALL_T,(CANVAS_H-CEILING_Y)*2,o),
+    Bodies.rectangle(CANVAS_W+WALL_T/2,(CANVAS_H+CEILING_Y)/2,WALL_T,(CANVAS_H-CEILING_Y)*2,o),
+  ]);
+})();
+
+// =============================================
+// STATE
+// =============================================
+let score=0, best=parseInt(localStorage.getItem('numMergeBest')||'0');
+let playerName=localStorage.getItem('numMergeName')||'', gameStarted=false;
+let playerId=localStorage.getItem('numMergeId')||null;
+let liveRankTimer=null;
+let currentIdx=0, nextIdx=0, canDrop=true, gameOver=false, soundOn=true;
+let comboCount=0, comboTimer=null, mouseX=CANVAS_W/2, audioCtx=null;
+const merging=new Set();
+const explosions=[];
+const mergeBursts=[];
+let unlockedPlanets=new Set([0]);
+
+// =============================================
+// 天候エフェクト（ステージに応じて背景に舞うパーティクル）
+// =============================================
+let currentWeather='stars';
+let weatherParticles=[];
+let lightningTimer=null, lightningFlash=0;
+const WEATHER_COUNT=42;
+
+function spawnWeatherParticle(type, randomY){
+  const x=Math.random()*CANVAS_W;
+  const y=randomY? Math.random()*CANVAS_H : -10;
+  switch(type){
+    case 'stars':
+      return {x,y,vx:(Math.random()-0.5)*0.1,vy:0.15+Math.random()*0.15,size:1+Math.random()*1.5,phase:Math.random()*Math.PI*2,type};
+    case 'embers':
+      return {x,y:randomY?Math.random()*CANVAS_H:CANVAS_H+10,vx:(Math.random()-0.5)*0.3,vy:-(0.3+Math.random()*0.5),size:1.5+Math.random()*2,phase:Math.random()*Math.PI*2,type};
+    case 'leaves':
+      return {x,y,vx:0,vy:0.4+Math.random()*0.5,size:4+Math.random()*3,rot:Math.random()*Math.PI*2,rotSpeed:(Math.random()-0.5)*0.05,phase:Math.random()*Math.PI*2,hue:[95,35,25][Math.floor(Math.random()*3)],type};
+    case 'snow':
+      return {x,y,vx:(Math.random()-0.5)*0.2,vy:0.5+Math.random()*0.6,size:1.5+Math.random()*2.5,phase:Math.random()*Math.PI*2,type};
+    case 'sakura':
+      return {x,y,vx:0,vy:0.6+Math.random()*0.7,size:4+Math.random()*3,rot:Math.random()*Math.PI*2,rotSpeed:(Math.random()-0.5)*0.06,phase:Math.random()*Math.PI*2,type};
+    case 'lightning':
+      return {x,y,vx:-0.6,vy:3+Math.random()*2,size:0.8+Math.random()*0.6,len:8+Math.random()*8,type};
+    default:
+      return {x,y,vx:0,vy:0.3,size:2,type};
+  }
+}
+
+function initWeather(type){
+  currentWeather=type;
+  weatherParticles=[];
+  clearInterval(lightningTimer); lightningTimer=null; lightningFlash=0;
+  const count = type==='lightning' ? 60 : WEATHER_COUNT;
+  for(let i=0;i<count;i++) weatherParticles.push(spawnWeatherParticle(type,true));
+  if(type==='lightning'){
+    lightningTimer=setInterval(triggerLightningBolt, 3500+Math.random()*3000);
+  }
+}
+
+function triggerLightningBolt(){
+  if(currentWeather!=='lightning') return;
+  lightningFlash=0.55;
+  tone(60,'sawtooth',.6,.12); setTimeout(()=>tone(45,'sawtooth',.8,.1),120);
+}
+
+function updateAndDrawWeather(ctx){
+  const t=performance.now()/1000;
+  for(const p of weatherParticles){
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.type==='leaves'||p.type==='sakura'){ p.x+=Math.sin(t*1.2+p.phase)*0.6; p.rot+=p.rotSpeed; }
+    if(p.type==='embers') p.x+=Math.sin(t*2+p.phase)*0.3;
+
+    if(p.type==='embers'){
+      if(p.y< -10){ Object.assign(p, spawnWeatherParticle('embers',false)); p.y=CANVAS_H+10; }
+    }else{
+      if(p.y>CANVAS_H+10){ Object.assign(p, spawnWeatherParticle(p.type,false)); p.y=-10; }
+    }
+    if(p.x<-15) p.x=CANVAS_W+15; if(p.x>CANVAS_W+15) p.x=-15;
+
+    ctx.save();
+    switch(p.type){
+      case 'stars':{
+        ctx.globalAlpha=0.4+0.4*Math.sin(t*2+p.phase); ctx.fillStyle='#fff';
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2); ctx.fill();
+        break;
+      }
+      case 'embers':{
+        ctx.globalAlpha=0.5+0.3*Math.sin(t*3+p.phase);
+        const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.size*3);
+        g.addColorStop(0,'rgba(255,180,60,0.9)'); g.addColorStop(1,'rgba(255,80,0,0)');
+        ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,p.size*3,0,Math.PI*2); ctx.fill();
+        break;
+      }
+      case 'leaves':{
+        ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+        ctx.fillStyle=`hsla(${p.hue},60%,45%,0.85)`;
+        ctx.beginPath(); ctx.ellipse(0,0,p.size,p.size*0.55,0,0,Math.PI*2); ctx.fill();
+        break;
+      }
+      case 'snow':{
+        ctx.globalAlpha=0.85; ctx.fillStyle='#fff';
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2); ctx.fill();
+        break;
+      }
+      case 'sakura':{
+        ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+        ctx.fillStyle='rgba(255,183,206,0.9)';
+        ctx.beginPath();
+        ctx.moveTo(0,-p.size);
+        ctx.quadraticCurveTo(p.size*0.8,-p.size*0.2,0,p.size);
+        ctx.quadraticCurveTo(-p.size*0.8,-p.size*0.2,0,-p.size);
+        ctx.fill();
+        break;
+      }
+      case 'lightning':{
+        ctx.strokeStyle='rgba(180,200,255,0.5)'; ctx.lineWidth=p.size;
+        ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x+p.vx*3,p.y-p.len); ctx.stroke();
+        break;
+      }
+    }
+    ctx.restore();
+  }
+  if(lightningFlash>0){
+    ctx.save(); ctx.globalAlpha=lightningFlash; ctx.fillStyle='#eaf2ff';
+    ctx.fillRect(0,0,CANVAS_W,CANVAS_H); ctx.restore();
+    lightningFlash-=0.06;
+  }
+}
+initWeather('stars');
+
+// ---- ステージ制（8段階・10万点以降は固定／後半は壮大なBGMへ／天候演出付き） ----
+const STAGES=[
+  {theme:'',       bgm:'ambient', label:'DAWN SKY',          minScore:0,      weather:'stars'},
+  {theme:'sunset', bgm:'pop',     label:'SUNSET RUSH',       minScore:5000,   weather:'embers'},
+  {theme:'forest', bgm:'chiptune',label:'FOREST BEAT',       minScore:12000,  weather:'leaves'},
+  {theme:'cherry', bgm:'tense',   label:'CHERRY STORM',      minScore:22000,  weather:'lightning'},
+  {theme:'',       bgm:'epic1',   label:'TWILIGHT OVERTURE', minScore:35000,  weather:'snow'},
+  {theme:'sunset', bgm:'epic2',   label:'STORM SYMPHONY',    minScore:50000,  weather:'lightning'},
+  {theme:'forest', bgm:'epic3',   label:'LEGEND ASCENDANT',  minScore:70000,  weather:'embers'},
+  {theme:'cherry', bgm:'finale',  label:'ULTIMATE CRESCENDO',minScore:100000, weather:'sakura'}, // これ以降スコアが伸びてもステージ・BGMは固定
+];
+let currentStageIdx=0;
+
+// ---- 実績 ----
+const ACHIEVEMENTS=[
+  {id:'first_merge',   icon:'🥉', name:'はじめの合体',        desc:'はじめて数字を合体させる'},
+  {id:'combo5',        icon:'🥈', name:'コンボマスター',      desc:'コンボ×5を達成する'},
+  {id:'combo10',       icon:'🌈', name:'スーパーコンボ',      desc:'コンボ×10を達成する'},
+  {id:'reach1024',     icon:'🏆', name:'1024達成',           desc:'1024の玉を作り出す'},
+  {id:'allPlanets',    icon:'🪐', name:'フルコンプリート',    desc:'1回のプレイで1〜1024全ての数字を作り出す'},
+  {id:'mission10',     icon:'🎓', name:'知識の証',           desc:'MISSIONに合計10問正解する'},
+  {id:'mission25',     icon:'📚', name:'知識の探求者',        desc:'MISSIONに合計25問正解する'},
+  {id:'missionFast',   icon:'⚡', name:'早押しマスター',      desc:'MISSIONに3秒以内で正解する'},
+  {id:'noMiss50',      icon:'💎', name:'ノーミス50合体',      desc:'ミッションを外さずに50回合体させる'},
+  {id:'noMiss100',     icon:'👑', name:'完全無欠',           desc:'ミッションを外さずに100回合体させる'},
+  {id:'score10000',    icon:'🌟', name:'スコア1万突破',       desc:'スコア10,000を超える'},
+  {id:'score50000',    icon:'💰', name:'スコア5万突破',       desc:'スコア50,000を超える'},
+  {id:'score100000',   icon:'👑', name:'伝説の到達者',        desc:'スコア100,000を超える'},
+  {id:'stage4',        icon:'🔥', name:'最終ステージ到達',    desc:'最終ステージ（ULTIMATE CRESCENDO）に到達する'},
+  {id:'penaltySwarm',  icon:'🛡', name:'ペナルティ耐久',      desc:'盤面にペナルティ玉が8個以上ある状態を経験する'},
+  {id:'drops100',      icon:'🎯', name:'通算100投',          desc:'通算100回ボールを落とす'},
+];
+let unlockedAchievements=new Set(JSON.parse(localStorage.getItem('numMergeAchievements')||'[]'));
+let missionCorrectTotal=parseInt(localStorage.getItem('numMergeMissionCorrect')||'0');
+let mergesSinceMiss=0;
+let totalDrops=parseInt(localStorage.getItem('numMergeTotalDrops')||'0');
+let missionShownAt=0;
+
+// =============================================
+// DRAW BALL
+// =============================================
+function drawBall(ctx, x, y, idx){
+  const p = PLANETS[idx];
+  const ci = p.colorIdx;
+  const [c1,c2] = PALETTE[ci].bg;
+  const r = p.r;
+
+  // グロー
+  const glow=ctx.createRadialGradient(x,y,r*.5,x,y,r*1.5);
+  glow.addColorStop(0,c1+'44'); glow.addColorStop(1,'transparent');
+  ctx.beginPath();ctx.arc(x,y,r*1.5,0,Math.PI*2);ctx.fillStyle=glow;ctx.fill();
+
+  // 本体
+  const grad=ctx.createRadialGradient(x-r*.3,y-r*.3,r*.05,x,y,r);
+  grad.addColorStop(0,c1); grad.addColorStop(1,c2);
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=grad;ctx.fill();
+
+  // リム
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.strokeStyle=c1+'bb';ctx.lineWidth=1.5;ctx.stroke();
+
+  // シャイン
+  const sh=ctx.createRadialGradient(x-r*.32,y-r*.32,0,x-r*.15,y-r*.15,r*.6);
+  sh.addColorStop(0,'rgba(255,255,255,.6)');sh.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=sh;ctx.fill();
+
+  // 数字ラベル
+  const label = p.name;
+  const fs = label.length<=2?r*.88:label.length===3?r*.65:label.length===4?r*.52:r*.42;
+  ctx.font=`900 ${Math.max(7,fs)}px 'Orbitron',sans-serif`;
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillStyle='rgba(0,0,0,.25)'; ctx.fillText(label,x+1,y+1.5);
+  ctx.fillStyle=PALETTE[ci].text; ctx.fillText(label,x,y);
+}
+
+// =============================================
+// CANVAS / RENDER
+// =============================================
+const gameCanvas=document.getElementById('gameCanvas');
+gameCanvas.width=CANVAS_W; gameCanvas.height=CANVAS_H;
+const gctx=gameCanvas.getContext('2d');
+
+// Cache
+let planetCache=[];
+function buildCache(){
+  planetCache = PLANETS.map((p,i)=>{
+    const sz=(p.r+22)*2;
+    const oc=document.createElement('canvas');oc.width=oc.height=sz;
+    const cx=sz/2,cy=sz/2;
+    drawBall(oc.getContext('2d'),cx,cy,i);
+    return{canvas:oc,cx,cy};
+  });
+}
+buildCache();
+
+function clampX(x,r){return Math.max(r+4,Math.min(CANVAS_W-r-4,x));}
+
+function getCSSVar(name){
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function drawGame(){
+  gctx.clearRect(0,0,CANVAS_W,CANVAS_H);
+
+  // 背景（明るい）
+  const bg=gctx.createLinearGradient(0,0,0,CANVAS_H);
+  bg.addColorStop(0,getCSSVar('--canvas-bg1')||'#eef1fc');
+  bg.addColorStop(1,getCSSVar('--canvas-bg2')||'#dde4f8');
+  gctx.fillStyle=bg; gctx.fillRect(0,0,CANVAS_W,CANVAS_H);
+
+  // 薄いグリッド
+  gctx.fillStyle='rgba(100,120,200,.06)';
+  for(let gx=20;gx<CANVAS_W;gx+=28)
+    for(let gy=70;gy<CANVAS_H;gy+=28){
+      gctx.beginPath();gctx.arc(gx,gy,1.2,0,Math.PI*2);gctx.fill();
+    }
+
+  // ドロップエリア上部（薄いグラデ）
+  const dropGrad=gctx.createLinearGradient(0,0,0,CEILING_Y);
+  dropGrad.addColorStop(0,'rgba(255,255,255,0)');
+  dropGrad.addColorStop(1,'rgba(200,210,255,.12)');
+  gctx.fillStyle=dropGrad; gctx.fillRect(0,0,CANVAS_W,CEILING_Y);
+
+  // 天候エフェクト（ステージに応じて背景に舞う）
+  updateAndDrawWeather(gctx);
+
+  // 天井点線
+  gctx.strokeStyle=getCSSVar('--ceiling-color')||'rgba(80,100,220,.4)';
+  gctx.setLineDash([5,5]); gctx.lineWidth=1.5;
+  gctx.beginPath();gctx.moveTo(0,CEILING_Y);gctx.lineTo(CANVAS_W,CEILING_Y);gctx.stroke();
+  gctx.setLineDash([]);
+
+  // 壁
+  const wc=getCSSVar('--wall-color')||'rgba(80,100,200,.18)';
+  gctx.fillStyle=wc;
+  gctx.fillRect(0,CEILING_Y,3,CANVAS_H-CEILING_Y);
+  gctx.fillRect(CANVAS_W-3,CEILING_Y,3,CANVAS_H-CEILING_Y);
+  gctx.fillRect(0,CANVAS_H-3,CANVAS_W,3);
+
+  // ドロップガイド
+  if(canDrop&&!gameOver){
+    const p=PLANETS[currentIdx];
+    const px=clampX(mouseX,p.r);
+    gctx.strokeStyle='rgba(0,0,0,.07)';
+    gctx.setLineDash([3,6]); gctx.lineWidth=1;
+    gctx.beginPath();gctx.moveTo(px,CEILING_Y);gctx.lineTo(px,CANVAS_H);gctx.stroke();
+    gctx.setLineDash([]);
+    gctx.save();gctx.globalAlpha=.35;drawBall(gctx,px,DROP_Y,currentIdx);gctx.restore();
+  }
+
+  // ボール本体
+  for(const b of Composite.allBodies(world)){
+    if(b.label==='wall') continue;
+    if(b.label==='penalty'){
+      drawPenaltyBall(gctx,b.position.x,b.position.y,b.angle,b.circleRadius||PENALTY_RADIUS);
+      continue;
+    }
+    if(b.planetIdx===undefined) continue;
+    gctx.save();gctx.translate(b.position.x,b.position.y);gctx.rotate(b.angle);
+    const c=planetCache[b.planetIdx];
+    if(c) gctx.drawImage(c.canvas,-c.cx,-c.cy);
+    gctx.restore();
+  }
+
+  // 爆発エフェクト
+  for(let i=explosions.length-1;i>=0;i--){
+    const e=explosions[i];
+    const prog=e.t/e.maxT;
+    const alpha=Math.max(0,1-prog);
+
+    if(prog<0.15){
+      const flashA=(0.15-prog)/0.15*0.5;
+      gctx.fillStyle=`rgba(255,240,180,${flashA})`;
+      gctx.fillRect(0,0,CANVAS_W,CANVAS_H);
+    }
+    for(let w=0;w<3;w++){
+      const delay=w*0.12;
+      const wp=Math.max(0,Math.min(1,(prog-delay)/(1-delay)));
+      if(wp<=0) continue;
+      const wr=e.r*(1+wp*5+w*1.2);
+      const wa=Math.max(0,(1-wp)*0.9);
+      gctx.beginPath();gctx.arc(e.x,e.y,wr,0,Math.PI*2);
+      gctx.strokeStyle=`rgba(255,${200-w*40},${50-w*20},${wa})`;
+      gctx.lineWidth=Math.max(0.5,(1-wp)*(6-w*1.5)); gctx.stroke();
+    }
+    if(prog<0.45){
+      const coreR=e.r*(1.2-prog*2.2);
+      if(coreR>0){
+        const cg=gctx.createRadialGradient(e.x,e.y,0,e.x,e.y,coreR);
+        cg.addColorStop(0,`rgba(255,255,240,${alpha})`);
+        cg.addColorStop(.4,`rgba(255,220,80,${alpha*.9})`);
+        cg.addColorStop(1,'rgba(255,80,0,0)');
+        gctx.beginPath();gctx.arc(e.x,e.y,coreR,0,Math.PI*2);gctx.fillStyle=cg;gctx.fill();
+      }
+    }
+    const cloudR=e.r*(0.5+prog*4.5);
+    const cloudG=gctx.createRadialGradient(e.x,e.y,0,e.x,e.y,cloudR);
+    cloudG.addColorStop(0,`rgba(255,160,20,${alpha*.35})`);
+    cloudG.addColorStop(.5,`rgba(220,80,10,${alpha*.2})`);
+    cloudG.addColorStop(1,'rgba(80,20,0,0)');
+    gctx.beginPath();gctx.arc(e.x,e.y,cloudR,0,Math.PI*2);gctx.fillStyle=cloudG;gctx.fill();
+    for(let j=0;j<16;j++){
+      const a=j/16*Math.PI*2+prog*.5;
+      const r1=e.r*(.3+prog*1.5), r2=e.r*(.8+prog*(3+Math.sin(j*2.1)*1.5));
+      gctx.beginPath();gctx.moveTo(e.x+Math.cos(a)*r1,e.y+Math.sin(a)*r1);
+      gctx.lineTo(e.x+Math.cos(a)*r2,e.y+Math.sin(a)*r2);
+      gctx.strokeStyle=`rgba(255,${180+j*4},0,${alpha*(.5+.5*Math.sin(j*1.7))})`;
+      gctx.lineWidth=2.5*(1-prog)+.5; gctx.stroke();
+    }
+    for(const p of e.particles){
+      p.x+=p.vx; p.y+=p.vy; p.vy+=0.18; p.life-=1; p.vx*=.97;
+      if(p.life<=0) continue;
+      const pa=p.life/p.maxLife, pr=p.r*pa;
+      const pg=gctx.createRadialGradient(p.x,p.y,0,p.x,p.y,pr);
+      pg.addColorStop(0,`rgba(255,240,100,${pa})`); pg.addColorStop(1,'rgba(255,80,0,0)');
+      gctx.beginPath();gctx.arc(p.x,p.y,Math.max(.5,pr),0,Math.PI*2);gctx.fillStyle=pg;gctx.fill();
+    }
+    e.particles=e.particles.filter(p=>p.life>0);
+    e.t++;
+    if(e.t>=e.maxT&&e.particles.length===0) explosions.splice(i,1);
+  }
+
+  // 合体パーティクル（大きい数字ほど派手に）
+  for(let i=mergeBursts.length-1;i>=0;i--){
+    const burst=mergeBursts[i];
+    for(const p of burst.particles){
+      p.x+=p.vx; p.y+=p.vy; p.vy+=0.15; p.life-=1; p.vx*=.96;
+      if(p.life<=0) continue;
+      const pa=p.life/p.maxLife, pr=p.r*pa;
+      gctx.beginPath();gctx.arc(p.x,p.y,Math.max(.4,pr),0,Math.PI*2);
+      gctx.fillStyle=hexToRgba(p.color,pa);
+      gctx.fill();
+    }
+    burst.particles=burst.particles.filter(p=>p.life>0);
+    if(burst.particles.length===0) mergeBursts.splice(i,1);
+  }
+
+  // 紙吹雪（1024達成専用）
+  for(let i=confettiParticles.length-1;i>=0;i--){
+    const p=confettiParticles[i];
+    p.x+=p.vx; p.y+=p.vy; p.vy+=0.12; p.rot+=p.rotSpeed; p.life--;
+    if(p.life<=0){ confettiParticles.splice(i,1); continue; }
+    const a=Math.min(1,p.life/p.maxLife*1.6);
+    gctx.save();
+    gctx.translate(p.x,p.y); gctx.rotate(p.rot);
+    gctx.globalAlpha=a; gctx.fillStyle=p.color;
+    gctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.5);
+    gctx.restore();
+  }
+}
+
+function hexToRgba(hex,a){
+  const h=hex.replace('#','');
+  const r=parseInt(h.substring(0,2),16), g=parseInt(h.substring(2,4),16), b=parseInt(h.substring(4,6),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+const confettiParticles=[];
+function spawnConfettiBurst(x,y,count){
+  const colors=['#ffd700','#ff6ec7','#66d9ff','#ffffff','#ff8c42','#8affc1'];
+  for(let i=0;i<count;i++){
+    confettiParticles.push({
+      x,y,
+      vx:(Math.random()-0.5)*4.5,
+      vy:-(2+Math.random()*4.5),
+      size:3+Math.random()*3,
+      rot:Math.random()*Math.PI*2,
+      rotSpeed:(Math.random()-0.5)*0.3,
+      color:colors[Math.floor(Math.random()*colors.length)],
+      life:60+Math.random()*40, maxLife:100,
+    });
+  }
+}
+
+function spawnMergeBurst(x,y,idx,color){
+  const count=6+idx*4, spread=1.5+idx*0.5;
+  const particles=Array.from({length:count},()=>{
+    const a=Math.random()*Math.PI*2, spd=(1+Math.random()*3)*spread;
+    return{x,y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd-1,r:1.5+Math.random()*(2+idx*0.4),life:20+Math.random()*20+idx*2,maxLife:45+idx*3,color};
+  });
+  mergeBursts.push({particles});
+  if(idx>=5){ // 大きい合体ほど画面がふわっと光る
+    const cc=document.getElementById('canvas-container');
+    cc.style.setProperty('--merge-flash-color',color+'55');
+    cc.classList.remove('merge-flash'); void cc.offsetWidth; cc.classList.add('merge-flash');
+  }
+}
+
+// ---- 1024達成専用の特別演出 ----
+function celebrate1024(x,y){
+  const cc=document.getElementById('canvas-container');
+  cc.style.setProperty('--merge-flash-color','#fff6c977');
+  cc.classList.remove('merge-flash'); void cc.offsetWidth; cc.classList.add('merge-flash');
+
+  spawnConfettiBurst(x,y,70);
+  for(let i=1;i<=3;i++){
+    setTimeout(()=>spawnConfettiBurst(x+(Math.random()-0.5)*80,y-20-Math.random()*30,35), i*180);
+  }
+  show1024Banner();
+
+  [523.25,659.25,783.99,1046.50,1318.51].forEach((f,i)=>{
+    setTimeout(()=>tone(f,'triangle',.4,.25), i*90);
+  });
+  setTimeout(()=>tone(1046.50,'sine',.7,.3), 470);
+}
+
+function show1024Banner(){
+  const c=document.getElementById('canvas-container');
+  const el=document.createElement('div'); el.className='mega-banner'; el.innerHTML='🎉 1024 ACHIEVED! 🎉';
+  c.appendChild(el);
+  setTimeout(()=>el.classList.add('show'),20);
+  setTimeout(()=>{ el.classList.remove('show'); setTimeout(()=>el.remove(),500); },2700);
+}
+
+function triggerComboEffect(combo){
+  const cc=document.getElementById('canvas-container');
+  const hue=(190+combo*30)%360;
+  cc.style.setProperty('--combo-glow-color',`hsla(${hue},95%,60%,.9)`);
+  cc.classList.remove('combo-glow');
+  void cc.offsetWidth;
+  cc.classList.add('combo-glow');
+  clearTimeout(cc._comboGlowTimer);
+  cc._comboGlowTimer=setTimeout(()=>cc.classList.remove('combo-glow'),500);
+}
+
+(function loop(){requestAnimationFrame(loop);drawGame();})();
+
+// =============================================
+// COLLISION
+// =============================================
+Events.on(engine,'collisionStart',ev=>{
+  for(const{bodyA,bodyB} of ev.pairs){
+    if(bodyA.label==='wall'||bodyB.label==='wall') continue;
+    if(bodyA.planetIdx===undefined||bodyB.planetIdx===undefined) continue;
+    if(bodyA.planetIdx!==bodyB.planetIdx) continue;
+    const idx=bodyA.planetIdx;
+    const key=[bodyA.id,bodyB.id].sort().join('-');
+    if(merging.has(key)) continue;
+    merging.add(key);
+
+    // 最大ボール×2 → 消滅＋爆発
+    if(idx===PLANETS.length-1){
+      setTimeout(()=>{
+        if(!Composite.get(world,bodyA.id,'body')||!Composite.get(world,bodyB.id,'body')){merging.delete(key);return;}
+        const mx=(bodyA.position.x+bodyB.position.x)/2, my=(bodyA.position.y+bodyB.position.y)/2;
+        Composite.remove(world,bodyA); Composite.remove(world,bodyB);
+        merging.delete(key);
+        addScore(PLANETS[idx].pts*5);
+        const maxVal=PLANETS[idx].rawName||PLANETS[idx].name;
+        showMergePopup(mx,my,`${maxVal}×2!`,'#ff8800');
+        const sunR=PLANETS[idx].r;
+        const particles=Array.from({length:60},()=>{
+          const a=Math.random()*Math.PI*2, spd=2+Math.random()*8;
+          return{x:mx,y:my,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd-2,r:2+Math.random()*5,life:30+Math.random()*40,maxLife:70};
+        });
+        explosions.push({x:mx,y:my,t:0,maxT:55,r:sunR,particles});
+        triggerComboEffect(8);
+        playMergeSound(idx);
+        setTimeout(()=>tone(80,'sawtooth',.6,.4),0);
+        setTimeout(()=>tone(120,'sawtooth',.5,.35),60);
+        setTimeout(()=>tone(55,'sine',.8,.5),100);
+        setTimeout(()=>tone(200,'sine',.3,.2),200);
+      },55);
+      continue;
+    }
+
+    // 通常合体
+    setTimeout(()=>{
+      if(!Composite.get(world,bodyA.id,'body')||!Composite.get(world,bodyB.id,'body')){merging.delete(key);return;}
+      const mx=(bodyA.position.x+bodyB.position.x)/2, my=(bodyA.position.y+bodyB.position.y)/2;
+      const vx=(bodyA.velocity.x+bodyB.velocity.x)/2, vy=(bodyA.velocity.y+bodyB.velocity.y)/2;
+      Composite.remove(world,bodyA); Composite.remove(world,bodyB);
+      const ni=idx+1, np=PLANETS[ni];
+      const nb=Bodies.circle(mx,my,np.r,{restitution:.28,friction:.5,frictionAir:.011,label:'planet'});
+      nb.planetIdx=ni; Body.setVelocity(nb,{x:vx,y:vy}); Composite.add(world,nb);
+      merging.delete(key);
+      comboCount++;
+      if(comboTimer) clearTimeout(comboTimer);
+      comboTimer=setTimeout(()=>{comboCount=0;document.getElementById('comboDisplay').textContent='';},1600);
+      const bonus=comboCount>1?comboCount:1;
+      addScore(np.pts*bonus);
+      unlockedPlanets.add(ni); updateEvoChain();
+      showMergePopup(mx,my,`+${Math.min(np.pts*bonus,99999)}`,np.color);
+      spawnMergeBurst(mx,my,ni,np.color);
+      playMergeSound(ni);
+      if(unlockedPlanets.size>=PLANETS.length) unlockAchievement('allPlanets');
+      if(comboCount>1){
+        const cd=document.getElementById('comboDisplay');
+        cd.textContent=`×${comboCount}`; cd.style.transform='scale(1.25)';
+        setTimeout(()=>cd.style.transform='scale(1)',160);
+        triggerComboEffect(comboCount);
+        if(comboCount>=5) unlockAchievement('combo5');
+        if(comboCount>=10) unlockAchievement('combo10');
+      }
+      mergesSinceMiss++;
+      if(mergesSinceMiss>=50) unlockAchievement('noMiss50');
+      if(mergesSinceMiss>=100) unlockAchievement('noMiss100');
+      if(!unlockedAchievements.has('first_merge')) unlockAchievement('first_merge');
+      if(ni===PLANETS.length-1){
+        unlockAchievement('reach1024');
+        celebrate1024(mx,my);
+      }
+    },55);
+  }
+});
+
+// =============================================
+// GAME LOGIC
+// =============================================
+function dropPlanet(x){
+  if(!gameStarted||!canDrop||gameOver) return;
+  canDrop=false;
+  const p=PLANETS[currentIdx];
+  const nb=Bodies.circle(clampX(x,p.r),DROP_Y,p.r,{restitution:.28,friction:.5,frictionAir:.011,label:'planet'});
+  nb.planetIdx=currentIdx; Composite.add(world,nb);
+  playDropSound();
+  totalDrops++;
+  localStorage.setItem('numMergeTotalDrops',totalDrops);
+  if(totalDrops>=100) unlockAchievement('drops100');
+  currentIdx=nextIdx; nextIdx=Math.floor(Math.random()*Math.min(4,PLANETS.length));
+  drawNextPreview(); updateEvoChain();
+  setTimeout(()=>{canDrop=true;checkGameOver();},500);
+}
+
+function checkGameOver(){
+  for(const b of Composite.allBodies(world)){
+    if(b.label!=='planet') continue;
+    if(b.position.y-PLANETS[b.planetIdx].r<CEILING_Y-20&&b.speed<0.6){triggerGameOver();return;}
+  }
+}
+function triggerGameOver(){
+  gameOver=true; canDrop=false;
+  clearInterval(missionCountdownTimer); clearTimeout(missionTimeoutTimer);
+  document.getElementById('missionModal').classList.remove('show');
+  document.getElementById('goScore').textContent=`SCORE: ${score.toLocaleString()}`;
+  document.getElementById('goPlayerLabel').textContent=`PLAYER: ${playerName}`;
+  document.getElementById('gameOver').classList.add('show');
+  playGameOverSound();
+  const resultEl=document.getElementById('rankResult');
+  resultEl.textContent='ランキングに反映中...';
+  if(liveRankTimer){clearTimeout(liveRankTimer);liveRankTimer=null;}
+  updateMyRankEntry().then(rankPos=>{
+    if(rankPos===null){resultEl.textContent=rankingMode()!=='off'?'⚠ 反映に失敗しました':'';return;}
+    if(rankPos===-1){resultEl.textContent=`反映しました（TOP${LB_MAX}圏外）`;}
+    else{
+      const medal=rankPos===0?'🥇':rankPos===1?'🥈':rankPos===2?'🥉':'';
+      resultEl.textContent=`${medal} 現在の順位: ${rankPos+1}位`;
+    }
+    flashRankingSide();
+  });
+}
+function restartGame(){
+  Composite.allBodies(world).filter(b=>!b.isStatic).forEach(b=>Composite.remove(world,b));
+  score=0; gameOver=false; canDrop=true; comboCount=0;
+  unlockedPlanets=new Set([0]); merging.clear(); explosions.length=0; mergeBursts.length=0;
+  confettiParticles.length=0;
+  mergesSinceMiss=0;
+  currentStageIdx=0; applyStage(STAGES[0], true);
+  currentIdx=Math.floor(Math.random()*3); nextIdx=Math.floor(Math.random()*3);
+  document.getElementById('scoreDisplay').textContent='0';
+  document.getElementById('comboDisplay').textContent='';
+  document.getElementById('gameOver').classList.remove('show');
+  updateEvoChain(); drawNextPreview();
+}
+function addScore(pts){
+  score+=pts;
+  document.getElementById('scoreDisplay').textContent=score.toLocaleString();
+  if(score>best){best=score;localStorage.setItem('numMergeBest',best);document.getElementById('bestDisplay').textContent=best.toLocaleString();}
+  if(score>=10000) unlockAchievement('score10000');
+  if(score>=50000) unlockAchievement('score50000');
+  if(score>=100000) unlockAchievement('score100000');
+  checkStageProgress();
+  queueLiveRankUpdate();
+}
+
+// =============================================
+// MISSION（2分ごとにランダムで「2の累乗」問題を出題）
+// =============================================
+const MISSION_INTERVAL = 90000; // 1分30秒
+const MISSION_EXP_MIN = 1, MISSION_EXP_MAX = 10; // 0乗・マイナス乗は出題しない
+const MISSION_TIME_LIMIT = 7; // 秒
+let missionTimer = null;
+let missionCountdownTimer = null;
+let missionTimeoutTimer = null;
+let missionSecondsLeft = 0;
+
+function startMissionTimer(){
+  if(missionTimer) return;
+  missionTimer = setInterval(showMission, MISSION_INTERVAL);
+}
+
+function shuffleArr(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+// 2^n を表示用の文字列にする（マイナス乗は分数表記）
+function pow2Label(n){
+  if(n>=0) return Math.pow(2,n).toLocaleString();
+  return '1/'+Math.pow(2,-n).toLocaleString();
+}
+
+function randMissionExp(exclude){
+  let n;
+  do{ n = Math.floor(Math.random()*(MISSION_EXP_MAX-MISSION_EXP_MIN+1))+MISSION_EXP_MIN; }
+  while(exclude!==undefined && n===exclude);
+  return n;
+}
+
+function showMission(){
+  if(!gameStarted || gameOver) return;
+  const modal=document.getElementById('missionModal');
+  if(modal.classList.contains('show')) return; // 連続表示防止
+  canDrop=false; // 出題中はボールを落とせないようにする
+
+  const qEl=document.getElementById('missionQuestion');
+  const choicesEl=document.getElementById('missionChoices');
+  const resultEl=document.getElementById('missionResult');
+  resultEl.textContent='';
+  choicesEl.innerHTML='';
+
+  const n = randMissionExp();
+  const askExponent = Math.random()<0.5; // true: 「◯◯は2の何乗？」/ false: 「2の◯乗は？」
+  let question, correctAnswer;
+  const wrongSet=new Set();
+
+  if(askExponent){
+    question = `${pow2Label(n)} は 2 の何乗？`;
+    correctAnswer = String(n);
+    wrongSet.add(correctAnswer);
+    while(wrongSet.size<4){ wrongSet.add(String(randMissionExp(n))); }
+  }else{
+    question = `2 の ${n} 乗は？`;
+    correctAnswer = pow2Label(n);
+    wrongSet.add(correctAnswer);
+    while(wrongSet.size<4){ wrongSet.add(pow2Label(randMissionExp(n))); }
+  }
+
+  qEl.textContent = question;
+  shuffleArr([...wrongSet]).forEach(label=>{
+    const btn=document.createElement('button');
+    btn.className='restart-btn';
+    btn.style.fontSize='13px'; btn.style.padding='9px 4px'; btn.style.letterSpacing='0';
+    btn.textContent=label;
+    btn.onclick=()=>checkMissionAnswer(btn,label,correctAnswer);
+    choicesEl.appendChild(btn);
+  });
+
+  modal.classList.add('show');
+  missionShownAt=Date.now();
+  startMissionCountdown(correctAnswer);
+}
+
+// 出題と同時に7秒のカウントダウンを開始。タイムアップで不正解扱いにする
+function startMissionCountdown(correctAnswer){
+  const fillEl=document.getElementById('missionTimerFill');
+  const numEl=document.getElementById('missionTimerNum');
+  missionSecondsLeft = MISSION_TIME_LIMIT;
+
+  clearInterval(missionCountdownTimer);
+  clearTimeout(missionTimeoutTimer);
+
+  fillEl.classList.remove('warn');
+  fillEl.style.transition='none';
+  fillEl.style.width='100%';
+  void fillEl.offsetWidth; // 強制リフロー（アニメーションを確実に発火させる）
+  fillEl.style.transition='width 1s linear, background-color .3s';
+  fillEl.style.width='0%';
+  numEl.textContent=missionSecondsLeft;
+
+  missionCountdownTimer=setInterval(()=>{
+    missionSecondsLeft--;
+    numEl.textContent=Math.max(0,missionSecondsLeft);
+    if(missionSecondsLeft<=3) fillEl.classList.add('warn');
+    if(missionSecondsLeft<=0) clearInterval(missionCountdownTimer);
+  },1000);
+
+  missionTimeoutTimer=setTimeout(()=>missionTimeUp(correctAnswer), MISSION_TIME_LIMIT*1000);
+}
+
+// タイムアップ時：不正解扱いにしてペナルティボールを落とす
+function missionTimeUp(correct){
+  const modal=document.getElementById('missionModal');
+  if(!modal.classList.contains('show')) return;
+  document.querySelectorAll('#missionChoices button').forEach(b=>b.disabled=true);
+  const resultEl=document.getElementById('missionResult');
+  resultEl.style.color='#cc3333';
+  resultEl.textContent=`⏰ タイムアップ！正解は「${correct}」`;
+  tone(150,'sawtooth',.35,.15);
+  mergesSinceMiss=0;
+  spawnPenaltyBall();
+  setTimeout(closeMission,1400);
+}
+
+function checkMissionAnswer(btn,selected,correct){
+  clearInterval(missionCountdownTimer);
+  clearTimeout(missionTimeoutTimer);
+  const resultEl=document.getElementById('missionResult');
+  document.querySelectorAll('#missionChoices button').forEach(b=>b.disabled=true);
+  if(selected===correct){
+    resultEl.style.color='var(--accent2)';
+    resultEl.textContent='🎉 正解！ +1000pt';
+    addScore(1000);
+    tone(880,'sine',.15,.2); setTimeout(()=>tone(1175,'sine',.2,.15),100);
+    missionCorrectTotal++;
+    localStorage.setItem('numMergeMissionCorrect',missionCorrectTotal);
+    if(missionCorrectTotal>=10) unlockAchievement('mission10');
+    if(missionCorrectTotal>=25) unlockAchievement('mission25');
+    if(Date.now()-missionShownAt<=3000) unlockAchievement('missionFast');
+  }else{
+    resultEl.style.color='#cc3333';
+    resultEl.textContent=`✗ 残念…正解は「${correct}」`;
+    tone(180,'sawtooth',.3,.15);
+    mergesSinceMiss=0;
+    spawnPenaltyBall();
+  }
+  setTimeout(closeMission,1400);
+}
+
+function closeMission(){
+  clearInterval(missionCountdownTimer);
+  clearTimeout(missionTimeoutTimer);
+  document.getElementById('missionModal').classList.remove('show');
+  if(!gameOver) canDrop=true;
+}
+
+// =============================================
+// PENALTY BALL（ミッション不正解時に盤面へ降ってくる邪魔玉）
+// =============================================
+const PENALTY_RADIUS = 26;
+const PENALTY_COUNT = 5;
+function spawnPenaltyBall(){
+  for(let i=0;i<PENALTY_COUNT;i++){
+    setTimeout(()=>{
+      const x = clampX(Math.random()*CANVAS_W, PENALTY_RADIUS);
+      const pb = Bodies.circle(x, DROP_Y, PENALTY_RADIUS, {
+        restitution:.3, friction:.5, frictionAir:.011, label:'penalty'
+      });
+      Composite.add(world, pb);
+      if(i===PENALTY_COUNT-1) checkPenaltySwarm();
+    }, i*150);
+  }
+}
+
+function drawPenaltyBall(ctx,x,y,angle,r){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(angle);
+
+  // グロー
+  const glow=ctx.createRadialGradient(0,0,r*.5,0,0,r*1.5);
+  glow.addColorStop(0,'#ff222244'); glow.addColorStop(1,'transparent');
+  ctx.beginPath();ctx.arc(0,0,r*1.5,0,Math.PI*2);ctx.fillStyle=glow;ctx.fill();
+
+  // 本体（黒〜赤の警告カラー）
+  const grad=ctx.createRadialGradient(-r*.3,-r*.3,r*.05,0,0,r);
+  grad.addColorStop(0,'#4a2a2a'); grad.addColorStop(1,'#1a0808');
+  ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fillStyle=grad;ctx.fill();
+
+  // 警告ストライプのリム
+  ctx.save();
+  ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.clip();
+  ctx.strokeStyle='#ff3b3b'; ctx.lineWidth=r*0.5;
+  for(let i=-2;i<3;i++){
+    ctx.beginPath();
+    ctx.moveTo(-r*1.5+i*r*0.7,-r*1.5);
+    ctx.lineTo(r*1.5+i*r*0.7,r*1.5);
+    ctx.globalAlpha=.18; ctx.stroke();
+  }
+  ctx.restore();
+
+  ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);
+  ctx.strokeStyle='#ff3b3bbb';ctx.lineWidth=1.5;ctx.stroke();
+
+  // シャイン
+  const sh=ctx.createRadialGradient(-r*.32,-r*.32,0,-r*.15,-r*.15,r*.6);
+  sh.addColorStop(0,'rgba(255,255,255,.35)');sh.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fillStyle=sh;ctx.fill();
+
+  // ！マーク
+  ctx.font=`900 ${r*1.1}px 'Orbitron',sans-serif`;
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillText('!',1,1.5);
+  ctx.fillStyle='#ffe082'; ctx.fillText('!',0,0);
+
+  ctx.restore();
+}
+
+// =============================================
+// START / NAME REGISTRATION
+// =============================================
+function startGame(){
+  const input=document.getElementById('startNameInput');
+  let name=input.value.trim();
+  if(!name) name='プレイヤー';
+  name=name.slice(0,10);
+  localStorage.setItem('numMergeName',name);
+  playerName=name;
+  document.getElementById('playerNameDisplay').textContent=playerName;
+  document.getElementById('startError').textContent='';
+  document.getElementById('startModal').classList.remove('show');
+  document.getElementById('startCloseBtn').style.display='';
+  if(!gameStarted){
+    gameStarted=true;
+    if(!audioCtx){ try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){} }
+    startMissionTimer();
+    startBgm();
+  }
+  ensurePlayerId();
+  updateMyRankEntry().then(()=>flashRankingSide());
+}
+
+function openNameEdit(){
+  document.getElementById('startNameInput').value=playerName;
+  document.getElementById('startCloseBtn').style.display=gameStarted?'':'none';
+  document.getElementById('startModal').classList.add('show');
+}
+
+function closeStartModal(){
+  if(gameStarted) document.getElementById('startModal').classList.remove('show');
+}
+
+// =============================================
+// RANKING (firebase = 全世界共有 / cloud = window.storage / local = この端末内)
+// =============================================
+const LB_KEY='leaderboard';
+const LOCAL_LB_KEY='numMerge_leaderboard_v1';
+const LB_MAX=50;
+let rankingPollTimer=null;
+let rankChannel=null;
+let firebaseReady=false;
+let fbRef=null;
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function firebaseConfigured(){
+  return !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL);
+}
+
+function loadScript(src){
+  return new Promise((resolve,reject)=>{
+    const s=document.createElement('script');
+    s.src=src; s.onload=resolve; s.onerror=()=>reject(new Error('script load failed: '+src));
+    document.head.appendChild(s);
+  });
+}
+
+async function initFirebase(){
+  if(!firebaseConfigured()) return false;
+  try{
+    await loadScript('https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js');
+    await loadScript('https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js');
+    firebase.initializeApp(FIREBASE_CONFIG);
+    fbRef=firebase.database().ref('leaderboard');
+    firebaseReady=true;
+    fbRef.on('value',()=>renderRanking());
+    return true;
+  }catch(e){
+    console.warn('[ranking] Firebase init failed, falling back to local mode:',e&&e.message||e);
+    firebaseReady=false; fbRef=null;
+    return false;
+  }
+}
+
+function hasCloudStorage(){
+  return typeof window!=='undefined' && !!window.storage
+    && typeof window.storage.get==='function' && typeof window.storage.set==='function';
+}
+
+function hasLocalStorage(){
+  try{
+    const k='__numMergeTest__';
+    localStorage.setItem(k,'1'); localStorage.removeItem(k);
+    return true;
+  }catch(e){ return false; }
+}
+
+// 'firebase' = 別々のパソコン同士でも全世界共有 / 'cloud' = Claudeアーティファクト上で共有
+// 'local' = この端末のブラウザ内(タブ間)で共有 / 'off' = 利用不可
+function rankingMode(){
+  if(firebaseReady) return 'firebase';
+  if(hasCloudStorage()) return 'cloud';
+  if(hasLocalStorage()) return 'local';
+  return 'off';
+}
+
+// 同一ブラウザの別タブへ即時通知するためのチャンネル（ローカルモード用）
+function initRankChannel(){
+  if(rankingMode()!=='local') return;
+  try{
+    rankChannel=new BroadcastChannel('numMerge_ranking');
+    rankChannel.onmessage=()=>renderRanking();
+  }catch(e){ /* BroadcastChannel未対応ブラウザは storage イベントのみで動作 */ }
+  window.addEventListener('storage',e=>{
+    if(e.key===LOCAL_LB_KEY) renderRanking();
+  });
+}
+
+async function loadLeaderboard(){
+  const mode=rankingMode();
+  if(mode==='firebase'){
+    try{
+      const snap=await fbRef.once('value');
+      const val=snap.val()||{};
+      return Object.keys(val).map(k=>Object.assign({id:k},val[k]));
+    }catch(e){
+      console.warn('[ranking] firebase load failed:',e&&e.message||e);
+      return [];
+    }
+  }
+  if(mode==='cloud'){
+    try{
+      const res=await window.storage.get(LB_KEY,true);
+      return res&&res.value?JSON.parse(res.value):[];
+    }catch(e){
+      console.warn('[ranking] cloud load failed (likely no data yet):',e&&e.message||e);
+      return [];
+    }
+  }
+  if(mode==='local'){
+    try{
+      return JSON.parse(localStorage.getItem(LOCAL_LB_KEY)||'[]');
+    }catch(e){
+      console.warn('[ranking] local load failed:',e&&e.message||e);
+      return [];
+    }
+  }
+  return [];
+}
+
+async function saveLeaderboard(list){
+  const mode=rankingMode();
+  if(mode==='cloud'){
+    try{
+      await window.storage.set(LB_KEY,JSON.stringify(list),true);
+      return true;
+    }catch(e){
+      console.error('[ranking] cloud save failed:',e&&e.message||e);
+      return false;
+    }
+  }
+  if(mode==='local'){
+    try{
+      localStorage.setItem(LOCAL_LB_KEY,JSON.stringify(list));
+      if(rankChannel) rankChannel.postMessage('update');
+      return true;
+    }catch(e){
+      console.error('[ranking] local save failed:',e&&e.message||e);
+      return false;
+    }
+  }
+  return false;
+}
+
+async function renderRanking(){
+  const listEl=document.getElementById('rankingList');
+  const updEl=document.getElementById('rankingUpdated');
+  const modeEl=document.getElementById('rankingMode');
+  const mode=rankingMode();
+
+  if(mode==='firebase'){
+    modeEl.className='ranking-mode firebase';
+    modeEl.textContent='🌐 友達と全世界共有中（リアルタイム）';
+  }else if(mode==='cloud'){
+    modeEl.className='ranking-mode cloud';
+    modeEl.textContent='☁ オンライン共有（全プレイヤー）';
+  }else if(mode==='local'){
+    modeEl.className='ranking-mode local';
+    modeEl.textContent='💻 この端末内で共有（別PCと共有するにはFirebase設定が必要）';
+  }else{
+    modeEl.className='ranking-mode off';
+    modeEl.textContent='⚠ ランキング利用不可';
+    listEl.innerHTML='<div class="ranking-empty">この環境ではランキング機能を利用できません<br>（ブラウザのストレージ機能がブロックされています）</div>';
+    updEl.textContent='';
+    return;
+  }
+
+  let list;
+  try{
+    list=await loadLeaderboard();
+  }catch(e){
+    listEl.innerHTML='<div class="ranking-empty">読み込みに失敗しました</div>';
+    return;
+  }
+  list.sort((a,b)=>b.score-a.score);
+  if(list.length===0){
+    listEl.innerHTML='<div class="ranking-empty">まだ記録がありません<br>最初のランカーになろう！</div>';
+  }else{
+    listEl.innerHTML=list.slice(0,20).map((e,i)=>{
+      const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
+      const isMe=playerId&&e.id===playerId;
+      return `<div class="ranking-row ${i<3?'top3':''} ${isMe?'me':''}">
+        <div class="ranking-row-top">
+          <span class="rank-pos">${medal}</span>
+          <span class="rank-name">${escapeHtml(e.name)}</span>
+          ${isMe?'<span class="me-tag">YOU</span>':''}
+        </div>
+        <div class="rank-score">${e.score.toLocaleString()}</div>
+      </div>`;
+    }).join('');
+  }
+  updEl.textContent='最終更新: '+new Date().toLocaleTimeString('ja-JP');
+}
+
+async function initRanking(){
+  const ok=await initFirebase();
+  if(!ok){
+    initRankChannel();
+    if(rankingPollTimer) clearInterval(rankingPollTimer);
+    rankingPollTimer=setInterval(renderRanking,4000);
+  }
+  renderRanking();
+}
+
+function flashRankingSide(){
+  const box=document.getElementById('rankingSideBox');
+  box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash');
+}
+
+function ensurePlayerId(){
+  if(playerId) return;
+  playerId=localStorage.getItem('numMergeId');
+  if(!playerId){
+    playerId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now()+'-'+Math.random().toString(36).slice(2,10));
+    localStorage.setItem('numMergeId',playerId);
+  }
+}
+
+function queueLiveRankUpdate(){
+  if(!gameStarted) return;
+  if(liveRankTimer) clearTimeout(liveRankTimer);
+  liveRankTimer=setTimeout(()=>{liveRankTimer=null;updateMyRankEntry();},900);
+}
+
+// スコアが変化するたびに自分のエントリを自動更新する（ボタン登録は不要）
+async function updateMyRankEntry(){
+  if(!playerId||!playerName) return null;
+  const mode=rankingMode();
+  if(mode==='off') return null;
+
+  if(mode==='firebase'){
+    try{
+      const mySnap=await fbRef.child(playerId).once('value');
+      const prev=mySnap.val();
+      const candidateScore=Math.max(score,best,prev?prev.score:0);
+      await fbRef.child(playerId).set({name:playerName,score:candidateScore,date:Date.now()});
+    }catch(e){
+      console.error('[ranking] firebase update failed:',e&&e.message||e);
+      return null;
+    }
+    const list=await loadLeaderboard();
+    list.sort((a,b)=>b.score-a.score);
+    const top=list.slice(0,LB_MAX);
+    renderRanking();
+    return top.findIndex(e=>e.id===playerId);
+  }
+
+  // cloud（window.storage）/ local（localStorage）: 配列全体を読み書きする方式
+  const list=await loadLeaderboard();
+  const idx=list.findIndex(e=>e.id===playerId);
+  const bestKnown=idx>=0?list[idx].score:0;
+  const candidateScore=Math.max(score,best,bestKnown);
+  const entry={id:playerId,name:playerName,score:candidateScore,date:Date.now()};
+  if(idx>=0) list[idx]=entry; else list.push(entry);
+  list.sort((a,b)=>b.score-a.score);
+  const top=list.slice(0,LB_MAX);
+  const ok=await saveLeaderboard(top);
+  if(!ok) return null;
+  renderRanking();
+  const rankPos=top.findIndex(e=>e.id===playerId);
+  return rankPos;
+}
+
+// =============================================
+// THEME SWITCHER
+// =============================================
+function setTheme(t, btn){
+  document.body.className = t ? `theme-${t}` : '';
+  document.querySelectorAll('.theme-btn[data-theme]').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+}
+
+// =============================================
+// ステージ制（スコアに応じてテーマ・BGMが自動で変化）
+// =============================================
+const BGM_LABELS={
+  ambient:'🌙 AMBIENT', pop:'✨ POP', chiptune:'👾 8BIT', tense:'⚡ TENSE',
+  epic1:'🎻 OVERTURE', epic2:'⛈️ SYMPHONY', epic3:'🐉 LEGEND', finale:'👑 FINALE',
+};
+function applyStage(stage, silent){
+  document.body.className = stage.theme ? `theme-${stage.theme}` : '';
+  document.querySelectorAll('.theme-btn[data-theme]').forEach(b=>{
+    b.classList.toggle('active', b.dataset.theme===stage.theme);
+  });
+  bgmStyle=stage.bgm;
+  localStorage.setItem('numMergeBgmStyle',stage.bgm);
+  if(bgmOn && bgmStarted){ clearBgmTimers(); playCurrentBgmStyle(); }
+  if(stage.weather && stage.weather!==currentWeather) initWeather(stage.weather);
+  const disp=document.getElementById('stageDisplay');
+  if(disp) disp.textContent=stage.label;
+  const bgmDisp=document.getElementById('bgmNowPlaying');
+  if(bgmDisp) bgmDisp.textContent=BGM_LABELS[stage.bgm]||stage.bgm;
+  if(!silent) showStageBanner(stage.label);
+}
+
+function checkStageProgress(){
+  let idx=0;
+  for(let i=0;i<STAGES.length;i++){ if(score>=STAGES[i].minScore) idx=i; }
+  if(idx!==currentStageIdx){
+    currentStageIdx=idx;
+    applyStage(STAGES[idx]);
+    if(idx===STAGES.length-1) unlockAchievement('stage4');
+  }
+}
+
+function showStageBanner(label){
+  const c=document.getElementById('canvas-container');
+  const el=document.createElement('div'); el.className='stage-banner'; el.textContent=`STAGE UP! ${label}`;
+  c.appendChild(el);
+  setTimeout(()=>el.classList.add('show'),20);
+  setTimeout(()=>{ el.classList.remove('show'); setTimeout(()=>el.remove(),400); },2600);
+  tone(523,'sine',.2,.18); setTimeout(()=>tone(659,'sine',.2,.18),140); setTimeout(()=>tone(784,'sine',.35,.2),280);
+}
+
+// =============================================
+// 実績システム
+// =============================================
+function unlockAchievement(id){
+  if(unlockedAchievements.has(id)) return;
+  unlockedAchievements.add(id);
+  localStorage.setItem('numMergeAchievements', JSON.stringify([...unlockedAchievements]));
+  const a=ACHIEVEMENTS.find(x=>x.id===id);
+  if(a) showAchievementToast(a);
+  renderAchievementsList();
+}
+
+function showAchievementToast(a){
+  const c=document.getElementById('canvas-container');
+  const el=document.createElement('div'); el.className='achievement-toast';
+  el.innerHTML=`<div class="ach-icon">${a.icon}</div><div class="ach-text"><div class="ach-title">実績解除!</div><div class="ach-name">${a.name}</div></div>`;
+  c.appendChild(el);
+  setTimeout(()=>el.classList.add('show'),20);
+  setTimeout(()=>{ el.classList.remove('show'); setTimeout(()=>el.remove(),400); },3200);
+  tone(660,'sine',.18,.18); setTimeout(()=>tone(880,'sine',.22,.18),120); setTimeout(()=>tone(1108,'sine',.3,.18),260);
+}
+
+function renderAchievementsList(){
+  const listEl=document.getElementById('achievementsList');
+  if(!listEl) return;
+  listEl.innerHTML='';
+  ACHIEVEMENTS.forEach(a=>{
+    const unlocked=unlockedAchievements.has(a.id);
+    const row=document.createElement('div');
+    row.className='ach-row'+(unlocked?' unlocked':' locked');
+    row.innerHTML=`<div class="ach-row-icon">${unlocked?a.icon:'🔒'}</div>
+      <div class="ach-row-text"><div class="ach-row-name">${a.name}</div><div class="ach-row-desc">${a.desc}</div></div>`;
+    listEl.appendChild(row);
+  });
+}
+function openAchievements(){ renderAchievementsList(); document.getElementById('achievementsModal').classList.add('show'); }
+function closeAchievements(){ document.getElementById('achievementsModal').classList.remove('show'); }
+
+function checkPenaltySwarm(){
+  const count=Composite.allBodies(world).filter(b=>b.label==='penalty').length;
+  if(count>=8) unlockAchievement('penaltySwarm');
+}
+
+// =============================================
+// NEXT PREVIEW
+// =============================================
+const nbc=document.getElementById('nextBigCanvas'), nctx=nbc.getContext('2d');
+function drawNextPreview(){
+  nctx.clearRect(0,0,72,72);
+  const scale=Math.min(1,26/PLANETS[nextIdx].r);
+  nctx.save();nctx.translate(36,36);nctx.scale(scale,scale);
+  drawBall(nctx,0,0,nextIdx);
+  nctx.restore();
+  document.getElementById('nextName').textContent=PLANETS[nextIdx].name;
+}
+
+// =============================================
+// EVOLUTION CHAIN
+// =============================================
+let thumbCanvases=[];
+function buildThumbCanvases(){
+  thumbCanvases=PLANETS.map((_,i)=>{
+    const tc=document.createElement('canvas');tc.width=tc.height=26;
+    const tctx=tc.getContext('2d');
+    const scale=Math.min(1,10/PLANETS[i].r);
+    tctx.save();tctx.translate(13,13);tctx.scale(scale,scale);
+    drawBall(tctx,0,0,i);
+    tctx.restore();
+    return tc;
+  });
+}
+buildThumbCanvases();
+
+function toggleMergeOrder(){
+  const panel=document.getElementById('mergeOrderPanel');
+  const toggle=document.getElementById('mergeOrderToggle');
+  if(!panel||!toggle) return;
+  panel.classList.toggle('open');
+  toggle.classList.toggle('open');
+}
+
+function updateEvoChain(){
+  const chain=document.getElementById('evoChain');chain.innerHTML='';
+  PLANETS.forEach((_,i)=>{
+    if(i>0){const arr=document.createElement('div');arr.className='evo-arrow';arr.textContent='▼';chain.appendChild(arr);}
+    const item=document.createElement('div');
+    item.className='evo-item'+(unlockedPlanets.has(i)?' unlocked':'')+(i===nextIdx?' current-next':'');
+    const wrap=document.createElement('div');wrap.className='evo-canvas-wrap';wrap.appendChild(thumbCanvases[i]);
+    const info=document.createElement('div');info.className='evo-info';
+    info.innerHTML=`<div class="evo-name">${PLANETS[i].name}</div><div class="evo-pts">+${Math.min(PLANETS[i].pts,99999)}</div>`;
+    item.appendChild(wrap);item.appendChild(info);chain.appendChild(item);
+  });
+}
+
+// =============================================
+// MERGE POPUP
+// =============================================
+function showMergePopup(x,y,text,color){
+  const c=document.getElementById('canvas-container');
+  const el=document.createElement('div');el.className='merge-popup';
+  el.style.left=x+'px';el.style.top=y+'px';el.style.color=color;el.textContent=text;
+  c.appendChild(el);setTimeout(()=>el.remove(),900);
+}
+
+// =============================================
+// SOUND
+// =============================================
+function getACtx(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
+function tone(freq,type,dur,gain=.2){
+  if(!soundOn)return;
+  try{const ac=getACtx(),o=ac.createOscillator(),g=ac.createGain();
+    o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(gain,ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);
+    o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+dur);}catch(e){}
+}
+function playDropSound(){tone(480,'sine',.08,.1);}
+function playMergeSound(i){const f=[262,294,330,370,415,466,523,587,659,740,880][i]||880;tone(f,'sine',.35,.22);setTimeout(()=>tone(f*1.5,'sine',.2,.1),80);}
+function playGameOverSound(){tone(200,'sawtooth',.5,.2);setTimeout(()=>tone(160,'sawtooth',.5,.2),280);setTimeout(()=>tone(120,'sawtooth',.8,.2),560);}
+function toggleSound(){soundOn=!soundOn;document.getElementById('soundBtn').textContent=soundOn?'🔊 SOUND ON':'🔇 SOUND OFF';}
+
+// =============================================
+// BGM（4種類から選べる生成型BGM）
+// =============================================
+let bgmOn = true, bgmStarted = false;
+let bgmStyle = 'ambient'; // ステージ制で自動決定（ユーザーは手動変更不可）
+let bgmMasterGain = null, bgmReverbDelay = null;
+let bgmTimers = []; // 現在再生中のスタイルが使うタイマーIDをまとめて管理
+
+function clearBgmTimers(){
+  bgmTimers.forEach(id=>{ clearInterval(id); clearTimeout(id); });
+  bgmTimers=[];
+}
+
+function ensureBgmGraph(){
+  if(bgmMasterGain) return;
+  const ac=getACtx();
+  bgmMasterGain=ac.createGain();
+  bgmMasterGain.gain.value=0;
+  bgmMasterGain.connect(ac.destination);
+
+  // 簡易リバーブ（フィードバックディレイ）で余韻をつける
+  const delay=ac.createDelay(2.0); delay.delayTime.value=0.55;
+  const feedback=ac.createGain(); feedback.gain.value=0.4;
+  const wet=ac.createGain(); wet.gain.value=0.32;
+  delay.connect(feedback); feedback.connect(delay);
+  delay.connect(wet); wet.connect(ac.destination);
+  bgmMasterGain.connect(delay);
+  bgmReverbDelay=delay;
+}
+
+function rampMasterGain(target){
+  const ac=getACtx();
+  bgmMasterGain.gain.cancelScheduledValues(ac.currentTime);
+  bgmMasterGain.gain.setValueAtTime(bgmMasterGain.gain.value,ac.currentTime);
+  bgmMasterGain.gain.linearRampToValueAtTime(target,ac.currentTime+(target>0?1.5:1.0));
+}
+
+// ---- ① 8bitレトロ（チップチューン風） ----
+const CHIP_MELODY=[523,659,784,659,523,659,784,988,880,784,659,523];
+const CHIP_BASS=[131,131,165,165,196,196,165,165];
+let chipStep=0, chipBassStep=0;
+function playChipNote(freq,dur,gain){
+  const ac=getACtx(), now=ac.currentTime;
+  const o=ac.createOscillator(); o.type='square'; o.frequency.value=freq;
+  const g=ac.createGain();
+  g.gain.setValueAtTime(gain,now);
+  g.gain.exponentialRampToValueAtTime(0.0008,now+dur);
+  o.connect(g); g.connect(bgmMasterGain);
+  o.start(now); o.stop(now+dur+0.02);
+}
+function startChiptune(){
+  chipStep=0; chipBassStep=0;
+  const melId=setInterval(()=>{ playChipNote(CHIP_MELODY[chipStep%CHIP_MELODY.length],0.14,0.045); chipStep++; },180);
+  const bassId=setInterval(()=>{ playChipNote(CHIP_BASS[chipBassStep%CHIP_BASS.length],0.16,0.05); chipBassStep++; },360);
+  bgmTimers.push(melId,bassId);
+}
+
+// ---- ② 落ち着いたアンビエント ----
+const BGM_CHORDS=[ // Cmaj7 → Am7 → G(add9) → Fmaj7
+  [130.81,164.81,196.00,246.94],
+  [110.00,130.81,164.81,220.00],
+  [98.00, 130.81,146.83,220.00],
+  [87.31, 110.00,130.81,174.61],
+];
+const BGM_SPARKLE_NOTES=[523.25,587.33,659.25,783.99,880.00,1046.50];
+let bgmChordIdx=0;
+function playBgmChord(freqs){
+  const ac=getACtx(), now=ac.currentTime, dur=8.5;
+  freqs.forEach((f,i)=>{
+    const o=ac.createOscillator();
+    o.type=i===0?'triangle':'sine'; o.frequency.value=f;
+    const g=ac.createGain();
+    g.gain.setValueAtTime(0,now);
+    g.gain.linearRampToValueAtTime(0.05,now+2.2);
+    g.gain.linearRampToValueAtTime(0.0,now+dur);
+    o.connect(g); g.connect(bgmMasterGain);
+    o.start(now); o.stop(now+dur+0.1);
+  });
+}
+function playBgmSparkle(){
+  const ac=getACtx(), now=ac.currentTime;
+  const f=BGM_SPARKLE_NOTES[Math.floor(Math.random()*BGM_SPARKLE_NOTES.length)];
+  const o=ac.createOscillator(); o.type='sine'; o.frequency.value=f;
+  const g=ac.createGain();
+  g.gain.setValueAtTime(0,now);
+  g.gain.linearRampToValueAtTime(0.035,now+0.15);
+  g.gain.exponentialRampToValueAtTime(0.0005,now+3.2);
+  o.connect(g); g.connect(bgmMasterGain);
+  o.start(now); o.stop(now+3.3);
+}
+function startAmbient(){
+  bgmChordIdx=0;
+  const tick=()=>{ playBgmChord(BGM_CHORDS[bgmChordIdx%BGM_CHORDS.length]); bgmChordIdx++; };
+  tick();
+  const chordId=setInterval(tick,7500);
+  const sparkleId=setInterval(()=>{ if(Math.random()<0.55) playBgmSparkle(); },3000);
+  bgmTimers.push(chordId,sparkleId);
+}
+
+// ---- ③ アップテンポでポップ ----
+const POP_CHORDS=[ // C → G → Am → F
+  [261.63,329.63,392.00],
+  [196.00,246.94,392.00],
+  [220.00,261.63,329.63],
+  [174.61,220.00,349.23],
+];
+let popChordIdx=0;
+function playPopChord(freqs){
+  const ac=getACtx(), now=ac.currentTime, dur=1.9;
+  freqs.forEach(f=>{
+    const o=ac.createOscillator(); o.type='triangle'; o.frequency.value=f;
+    const g=ac.createGain();
+    g.gain.setValueAtTime(0,now);
+    g.gain.linearRampToValueAtTime(0.06,now+0.05);
+    g.gain.linearRampToValueAtTime(0,now+dur);
+    o.connect(g); g.connect(bgmMasterGain);
+    o.start(now); o.stop(now+dur+0.05);
+  });
+}
+function playPopBeat(){
+  const ac=getACtx(), now=ac.currentTime;
+  const o=ac.createOscillator(); o.type='square'; o.frequency.value=1200;
+  const g=ac.createGain();
+  g.gain.setValueAtTime(0.03,now);
+  g.gain.exponentialRampToValueAtTime(0.0005,now+0.05);
+  o.connect(g); g.connect(bgmMasterGain);
+  o.start(now); o.stop(now+0.06);
+}
+function startPop(){
+  popChordIdx=0;
+  playPopChord(POP_CHORDS[0]); popChordIdx=1;
+  const chordId=setInterval(()=>{ playPopChord(POP_CHORDS[popChordIdx%POP_CHORDS.length]); popChordIdx++; },2000);
+  const beatId=setInterval(playPopBeat,500);
+  bgmTimers.push(chordId,beatId);
+}
+
+// ---- ④ 少し緊張感のある感じ ----
+function playTenseDrone(){
+  const ac=getACtx(), now=ac.currentTime, dur=4.2;
+  [110,116.5].forEach(f=>{ // わずかにデチューンしてうなりを作る
+    const o=ac.createOscillator(); o.type='sawtooth'; o.frequency.value=f;
+    const g=ac.createGain();
+    g.gain.setValueAtTime(0,now);
+    g.gain.linearRampToValueAtTime(0.035,now+1.0);
+    g.gain.linearRampToValueAtTime(0,now+dur);
+    o.connect(g); g.connect(bgmMasterGain);
+    o.start(now); o.stop(now+dur+0.1);
+  });
+}
+function playTensePulse(){
+  const ac=getACtx(), now=ac.currentTime;
+  const o=ac.createOscillator(); o.type='sine'; o.frequency.value=55;
+  const g=ac.createGain();
+  g.gain.setValueAtTime(0.05,now);
+  g.gain.exponentialRampToValueAtTime(0.0008,now+0.3);
+  o.connect(g); g.connect(bgmMasterGain);
+  o.start(now); o.stop(now+0.32);
+}
+function startTense(){
+  playTenseDrone();
+  const droneId=setInterval(playTenseDrone,4000);
+  const pulseId=setInterval(playTensePulse,900);
+  bgmTimers.push(droneId,pulseId);
+}
+
+// ---- ⑤ ローファイ・チル ----
+const LOFI_CHORDS=[
+  [146.83,174.61,220.00,261.63],
+  [196.00,246.94,293.66,349.23],
+  [130.81,164.81,196.00,246.94],
+  [110.00,130.81,164.81,220.00],
+];
+let lofiChordIdx=0;
+function playLofiChord(freqs){
+  const ac=getACtx(), now=ac.currentTime, dur=3.6;
+  freqs.forEach((f,i)=>{
+    const o=ac.createOscillator(); o.type=i%2===0?'triangle':'sine'; o.frequency.value=f;
+    const g=ac.createGain();
+    g.gain.setValueAtTime(0,now);
+    g.gain.linearRampToValueAtTime(0.045,now+0.6);
+    g.gain.linearRampToValueAtTime(0,now+dur);
+    o.connect(g); g.connect(bgmMasterGain);
+    o.start(now); o.stop(now+dur+0.05);
+  });
+}
+function playLofiKick(){
+  const ac=getACtx(), now=ac.currentTime;
+  const o=ac.createOscillator(); o.type='sine';
+  o.frequency.setValueAtTime(120,now); o.frequency.exponentialRampToValueAtTime(45,now+0.15);
+  const g=ac.createGain();
+  g.gain.setValueAtTime(0.08,now);
+  g.gain.exponentialRampToValueAtTime(0.001,now+0.18);
+  o.connect(g); g.connect(bgmMasterGain);
+  o.start(now); o.stop(now+0.2);
+}
+function startLofi(){
+  lofiChordIdx=0;
+  playLofiChord(LOFI_CHORDS[0]); lofiChordIdx=1;
+  const chordId=setInterval(()=>{ playLofiChord(LOFI_CHORDS[lofiChordIdx%LOFI_CHORDS.length]); lofiChordIdx++; },3600);
+  const kickId=setInterval(playLofiKick,1800);
+  bgmTimers.push(chordId,kickId);
+}
+
+// ---- ⑥ ファンキー／グルーヴィー ----
+const FUNK_BASS_PATTERN=[110,0,110,146.83,0,130.81,0,98];
+let funkStep=0;
+function playFunkNote(freq){
+  if(!freq) return;
+  const ac=getACtx(), now=ac.currentTime;
+  const o=ac.createOscillator(); o.type='sawtooth'; o.frequency.value=freq;
+  const g=ac.createGain();
+  g.gain.setValueAtTime(0.07,now);
+  g.gain.exponentialRampToValueAtTime(0.001,now+0.18);
+  o.connect(g); g.connect(bgmMasterGain);
+  o.start(now); o.stop(now+0.2);
+}
+function playFunkStab(){
+  const ac=getACtx(), now=ac.currentTime;
+  [261.63,329.63,392.00].forEach(f=>{
+    const o=ac.createOscillator(); o.type='square'; o.frequency.value=f;
+    const g=ac.createGain();
+    g.gain.setValueAtTime(0.035,now);
+    g.gain.exponentialRampToValueAtTime(0.001,now+0.12);
+    o.connect(g); g.connect(bgmMasterGain);
+    o.start(now); o.stop(now+0.14);
+  });
+}
+function startFunky(){
+  funkStep=0;
+  const bassId=setInterval(()=>{ playFunkNote(FUNK_BASS_PATTERN[funkStep%FUNK_BASS_PATTERN.length]); funkStep++; },200);
+  const stabId=setInterval(playFunkStab,1600);
+  bgmTimers.push(bassId,stabId);
+}
+
+// ---- ⑦ エピック／壮大 ----
+const EPIC_CHORDS=[
+  [87.31,130.81,164.81],
+  [98.00,146.83,196.00],
+  [110.00,164.81,220.00],
+  [82.41,123.47,164.81],
+];
+let epicChordIdx=0;
+function playEpicChord(freqs){
+  const ac=getACtx(), now=ac.currentTime, dur=6.5;
+  freqs.forEach(f=>{
+    const o=ac.createOscillator(); o.type='sawtooth'; o.frequency.value=f;
+    const g=ac.createGain();
+    g.gain.setValueAtTime(0,now);
+    g.gain.linearRampToValueAtTime(0.045,now+1.5);
+    g.gain.linearRampToValueAtTime(0,now+dur);
+    o.connect(g); g.connect(bgmMasterGain);
+    o.start(now); o.stop(now+dur+0.1);
+  });
+}
+function playEpicHit(){
+  const ac=getACtx(), now=ac.currentTime;
+  const o=ac.createOscillator(); o.type='sine';
+  o.frequency.setValueAtTime(80,now); o.frequency.exponentialRampToValueAtTime(40,now+0.4);
+  const g=ac.createGain();
+  g.gain.setValueAtTime(0.09,now);
+  g.gain.exponentialRampToValueAtTime(0.001,now+0.5);
+  o.connect(g); g.connect(bgmMasterGain);
+  o.start(now); o.stop(now+0.55);
+}
+function startEpic(){
+  epicChordIdx=0;
+  playEpicChord(EPIC_CHORDS[0]); epicChordIdx=1;
+  const chordId=setInterval(()=>{ playEpicChord(EPIC_CHORDS[epicChordIdx%EPIC_CHORDS.length]); epicChordIdx++; },6500);
+  const hitId=setInterval(playEpicHit,3250);
+  bgmTimers.push(chordId,hitId);
+}
+
+// ---- ⑧ クリスタル／幻想的 ----
+const CRYSTAL_NOTES=[659.25,783.99,880.00,987.77,1174.66,1318.51];
+function playCrystalBell(){
+  const ac=getACtx(), now=ac.currentTime;
+  const f=CRYSTAL_NOTES[Math.floor(Math.random()*CRYSTAL_NOTES.length)];
+  const o=ac.createOscillator(); o.type='sine'; o.frequency.value=f;
+  const g=ac.createGain();
+  g.gain.setValueAtTime(0,now);
+  g.gain.linearRampToValueAtTime(0.05,now+0.05);
+  g.gain.exponentialRampToValueAtTime(0.0004,now+4.0);
+  o.connect(g); g.connect(bgmMasterGain);
+  o.start(now); o.stop(now+4.1);
+}
+function playCrystalPad(){
+  const ac=getACtx(), now=ac.currentTime, dur=9;
+  [523.25,659.25,784.00].forEach(f=>{
+    const o=ac.createOscillator(); o.type='sine'; o.frequency.value=f;
+    const g=ac.createGain();
+    g.gain.setValueAtTime(0,now);
+    g.gain.linearRampToValueAtTime(0.025,now+3);
+    g.gain.linearRampToValueAtTime(0,now+dur);
+    o.connect(g); g.connect(bgmMasterGain);
+    o.start(now); o.stop(now+dur+0.1);
+  });
+}
+function startCrystal(){
+  playCrystalPad();
+  const padId=setInterval(playCrystalPad,9000);
+  const bellId=setInterval(()=>{ if(Math.random()<0.7) playCrystalBell(); },1400);
+  bgmTimers.push(padId,bellId);
+}
+
+// ---- ⑤ 荘厳I：トワイライト序曲（後半の始まり、静かに壮大） ----
+const EPIC1_CHORDS=[
+  [87.31,130.81,174.61],
+  [98.00,146.83,196.00],
+  [110.00,164.81,220.00],
+  [82.41,123.47,164.81],
+];
+let epic1ChordIdx=0;
+function playEpic1Chord(freqs){
+  const ac=getACtx(), now=ac.currentTime, dur=7.0;
+  freqs.forEach((f,i)=>{
+    const o=ac.createOscillator(); o.type=i===0?'sawtooth':'triangle'; o.frequency.value=f;
+    const g=ac.createGain();
+    g.gain.setValueAtTime(0,now);
+    g.gain.linearRampToValueAtTime(0.05,now+2.0);
+    g.gain.linearRampToValueAtTime(0,now+dur);
+    o.connect(g); g.connect(bgmMasterGain);
+    o.start(now); o.stop(now+dur+0.1);
+  });
+}
+function playEpic1Hit(){
+  const ac=getACtx(), now=ac.currentTime;
+  const o=ac.createOscillator(); o.type='sine';
+  o.frequency.setValueAtTime(75,now); o.frequency.exponentialRampToValueAtTime(38,now+0.45);
+  const g=ac.createGain();
+  g.gain.setValueAtTime(0.08,now);
+  g.gain.exponentialRampToValueAtTime(0.001,now+0.55);
+  o.connect(g); g.connect(bgmMasterGain);
+  o.start(now); o.stop(now+0.6);
+}
+function startEpic1(){
+  epic1ChordIdx=0;
+  playEpic1Chord(EPIC1_CHORDS[0]); epic1ChordIdx=1;
+  const chordId=setInterval(()=>{ playEpic1Chord(EPIC1_CHORDS[epic1ChordIdx%EPIC1_CHORDS.length]); epic1ChordIdx++; },7000);
+  const hitId=setInterval(playEpic1Hit,3500);
+  bgmTimers.push(chordId,hitId);
+}
+
+// ---- ⑥ 荘厳II：嵐の交響曲（層が増え、より壮大に） ----
+const EPIC2_CHORDS=[
+  [87.31,130.81,174.61,220.00],
+  [98.00,146.83,196.00,246.94],
+  [110.00,164.81,220.00,261.63],
+  [82.41,123.47,164.81,207.65],
+];
+let epic2ChordIdx=0;
+function playEpic2Chord(freqs){
+  const ac=getACtx(), now=ac.currentTime, dur=5.5;
+  freqs.forEach((f,i)=>{
+    const o=ac.createOscillator(); o.type=i<2?'sawtooth':'triangle'; o.frequency.value=f;
+    const g=ac.createGain();
+    g.gain.setValueAtTime(0,now);
+    g.gain.linearRampToValueAtTime(0.055,now+1.2);
+    g.gain.linearRampToValueAtTime(0,now+dur);
+    o.connect(g); g.connect(bgmMasterGain);
+    o.start(now); o.stop(now+dur+0.1);
+  });
+}
+function playEpic2Hit(){
+  const ac=getACtx(), now=ac.currentTime;
+  const o=ac.createOscillator(); o.type='sine';
+  o.frequency.setValueAtTime(85,now); o.frequency.exponentialRampToValueAtTime(40,now+0.35);
+  const g=ac.createGain();
+  g.gain.setValueAtTime(0.095,now);
+  g.gain.exponentialRampToValueAtTime(0.001,now+0.4);
+  o.connect(g); g.connect(bgmMasterGain);
+  o.start(now); o.stop(now+0.42);
+}
+function playEpic2Lead(){
+  const ac=getACtx(), now=ac.currentTime;
+  const notes=[523.25,587.33,659.25,784.00,880.00];
+  const f=notes[Math.floor(Math.random()*notes.length)];
+  const o=ac.createOscillator(); o.type='triangle'; o.frequency.value=f;
+  const g=ac.createGain();
+  g.gain.setValueAtTime(0,now);
+  g.gain.linearRampToValueAtTime(0.04,now+0.1);
+  g.gain.exponentialRampToValueAtTime(0.0006,now+1.2);
+  o.connect(g); g.connect(bgmMasterGain);
+  o.start(now); o.stop(now+1.3);
+}
+function startEpic2(){
+  epic2ChordIdx=0;
+  playEpic2Chord(EPIC2_CHORDS[0]); epic2ChordIdx=1;
+  const chordId=setInterval(()=>{ playEpic2Chord(EPIC2_CHORDS[epic2ChordIdx%EPIC2_CHORDS.length]); epic2ChordIdx++; },5500);
+  const hitId=setInterval(playEpic2Hit,2750);
+  const leadId=setInterval(()=>{ if(Math.random()<0.7) playEpic2Lead(); },900);
+  bgmTimers.push(chordId,hitId,leadId);
+}
+
+// ---- ⑦ 荘厳III：伝説の覚醒（クライマックス直前、密度の高い和音） ----
+const EPIC3_CHORDS=[
+  [65.41,87.31,130.81,174.61,220.00],
+  [73.42,98.00,146.83,196.00,246.94],
+  [82.41,110.00,164.81,220.00,261.63],
+  [61.74,82.41,123.47,164.81,207.65],
+];
+let epic3ChordIdx=0;
+function playEpic3Chord(freqs){
+  const ac=getACtx(), now=ac.currentTime, dur=4.6;
+  freqs.forEach((f,i)=>{
+    const o=ac.createOscillator(); o.type=i<3?'sawtooth':'triangle'; o.frequency.value=f;
+    const g=ac.createGain();
+    g.gain.setValueAtTime(0,now);
+    g.gain.linearRampToValueAtTime(0.05,now+0.7);
+    g.gain.linearRampToValueAtTime(0,now+dur);
+    o.connect(g); g.connect(bgmMasterGain);
+    o.start(now); o.stop(now+dur+0.1);
+  });
+}
+function playEpic3Hit(){
+  const ac=getACtx(), now=ac.currentTime;
+  const o=ac.createOscillator(); o.type='sine';
+  o.frequency.setValueAtTime(90,now); o.frequency.exponentialRampToValueAtTime(42,now+0.28);
+  const g=ac.createGain();
+  g.gain.setValueAtTime(0.1,now);
+  g.gain.exponentialRampToValueAtTime(0.001,now+0.3);
+  o.connect(g); g.connect(bgmMasterGain);
+  o.start(now); o.stop(now+0.32);
+}
+function playEpic3Arp(){
+  const ac=getACtx(), now=ac.currentTime;
+  const notes=[659.25,784.00,880.00,987.77,1046.50];
+  const f=notes[Math.floor(Math.random()*notes.length)];
+  const o=ac.createOscillator(); o.type='sawtooth'; o.frequency.value=f;
+  const g=ac.createGain();
+  g.gain.setValueAtTime(0.035,now);
+  g.gain.exponentialRampToValueAtTime(0.0008,now+0.35);
+  o.connect(g); g.connect(bgmMasterGain);
+  o.start(now); o.stop(now+0.38);
+}
+function startEpic3(){
+  epic3ChordIdx=0;
+  playEpic3Chord(EPIC3_CHORDS[0]); epic3ChordIdx=1;
+  const chordId=setInterval(()=>{ playEpic3Chord(EPIC3_CHORDS[epic3ChordIdx%EPIC3_CHORDS.length]); epic3ChordIdx++; },4600);
+  const hitId=setInterval(playEpic3Hit,1533);
+  const arpId=setInterval(playEpic3Arp,230);
+  bgmTimers.push(chordId,hitId,arpId);
+}
+
+// ---- ⑧ フィナーレ：圧倒的な大団円（最大規模・全レイヤー同時進行） ----
+const FINALE_CHORDS=[
+  [55.00,82.41,110.00,164.81,220.00,277.18],
+  [61.74,92.50,123.47,185.00,246.94,311.13],
+  [65.41,98.00,130.81,196.00,261.63,329.63],
+  [58.27,87.31,116.54,174.61,233.08,293.66],
+];
+let finaleChordIdx=0;
+function playFinaleChord(freqs){
+  const ac=getACtx(), now=ac.currentTime, dur=3.6;
+  freqs.forEach((f,i)=>{
+    const o=ac.createOscillator(); o.type=i<3?'sawtooth':'triangle'; o.frequency.value=f;
+    const g=ac.createGain();
+    g.gain.setValueAtTime(0,now);
+    g.gain.linearRampToValueAtTime(0.065,now+0.35);
+    g.gain.linearRampToValueAtTime(0,now+dur);
+    o.connect(g); g.connect(bgmMasterGain);
+    o.start(now); o.stop(now+dur+0.1);
+  });
+}
+function playFinaleHit(){
+  const ac=getACtx(), now=ac.currentTime;
+  const o=ac.createOscillator(); o.type='sine';
+  o.frequency.setValueAtTime(95,now); o.frequency.exponentialRampToValueAtTime(35,now+0.3);
+  const g=ac.createGain();
+  g.gain.setValueAtTime(0.12,now);
+  g.gain.exponentialRampToValueAtTime(0.001,now+0.32);
+  o.connect(g); g.connect(bgmMasterGain);
+  o.start(now); o.stop(now+0.34);
+}
+function playFinaleArp(){
+  const ac=getACtx(), now=ac.currentTime;
+  const notes=[523.25,659.25,784.00,880.00,1046.50,1318.51];
+  const f=notes[Math.floor(Math.random()*notes.length)];
+  const o=ac.createOscillator(); o.type='square'; o.frequency.value=f;
+  const g=ac.createGain();
+  g.gain.setValueAtTime(0.03,now);
+  g.gain.exponentialRampToValueAtTime(0.0008,now+0.28);
+  o.connect(g); g.connect(bgmMasterGain);
+  o.start(now); o.stop(now+0.3);
+}
+function playFinaleStab(){
+  // 全レイヤーが一斉に鳴る「一撃」の大爆発コード
+  const ac=getACtx(), now=ac.currentTime;
+  [130.81,196.00,261.63,329.63,392.00,523.25].forEach(f=>{
+    const o=ac.createOscillator(); o.type='sawtooth'; o.frequency.value=f;
+    const g=ac.createGain();
+    g.gain.setValueAtTime(0.05,now);
+    g.gain.exponentialRampToValueAtTime(0.001,now+0.5);
+    o.connect(g); g.connect(bgmMasterGain);
+    o.start(now); o.stop(now+0.55);
+  });
+}
+function startFinale(){
+  finaleChordIdx=0;
+  playFinaleChord(FINALE_CHORDS[0]); finaleChordIdx=1;
+  const chordId=setInterval(()=>{ playFinaleChord(FINALE_CHORDS[finaleChordIdx%FINALE_CHORDS.length]); finaleChordIdx++; },3600);
+  const hitId=setInterval(playFinaleHit,900);
+  const arpId=setInterval(playFinaleArp,180);
+  const stabId=setInterval(playFinaleStab,7200);
+  bgmTimers.push(chordId,hitId,arpId,stabId);
+}
+
+function playCurrentBgmStyle(){
+  if(bgmStyle==='chiptune') startChiptune();
+  else if(bgmStyle==='pop') startPop();
+  else if(bgmStyle==='tense') startTense();
+  else if(bgmStyle==='epic1') startEpic1();
+  else if(bgmStyle==='epic2') startEpic2();
+  else if(bgmStyle==='epic3') startEpic3();
+  else if(bgmStyle==='finale') startFinale();
+  else startAmbient();
+}
+
+function startBgm(){
+  if(bgmStarted || !bgmOn) return;
+  ensureBgmGraph();
+  const ac=getACtx();
+  if(ac.state==='suspended') ac.resume();
+  bgmStarted=true;
+  rampMasterGain(1);
+  clearBgmTimers();
+  playCurrentBgmStyle();
+}
+
+function stopBgm(){
+  bgmStarted=false;
+  clearBgmTimers();
+  if(bgmMasterGain) rampMasterGain(0);
+}
+
+function toggleBgm(){
+  bgmOn=!bgmOn;
+  document.getElementById('bgmBtn').textContent=bgmOn?'🎵 BGM ON':'🔕 BGM OFF';
+  if(bgmOn) startBgm(); else stopBgm();
+}
+
+// =============================================
+// INPUT
+// =============================================
+gameCanvas.addEventListener('mousemove',e=>{const r=gameCanvas.getBoundingClientRect();mouseX=e.clientX-r.left;});
+gameCanvas.addEventListener('click',e=>{
+  if(!audioCtx)try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}
+  const r=gameCanvas.getBoundingClientRect();dropPlanet(e.clientX-r.left);
+});
+gameCanvas.addEventListener('touchstart',e=>{e.preventDefault();const r=gameCanvas.getBoundingClientRect();mouseX=e.touches[0].clientX-r.left;dropPlanet(mouseX);},{passive:false});
+gameCanvas.addEventListener('touchmove',e=>{e.preventDefault();const r=gameCanvas.getBoundingClientRect();mouseX=e.touches[0].clientX-r.left;},{passive:false});
+
+// =============================================
+// INIT
+// =============================================
+currentIdx=Math.floor(Math.random()*3); nextIdx=Math.floor(Math.random()*3);
+document.getElementById('bestDisplay').textContent=best.toLocaleString();
+drawNextPreview(); updateEvoChain();
+if(playerName){
+  document.getElementById('startNameInput').value=playerName;
+  document.getElementById('playerNameDisplay').textContent=playerName;
+}
+document.getElementById('startNameInput').focus();
+initRanking();
+
+// 初期テーマ・ステージ表示・BGM表示・実績一覧の初期化
+document.querySelectorAll('.theme-btn[data-theme]').forEach(b=>{
+  b.classList.toggle('active', b.dataset.theme==='');
+});
+document.getElementById('stageDisplay').textContent=STAGES[0].label;
+document.getElementById('bgmNowPlaying').textContent=BGM_LABELS[STAGES[0].bgm];
+renderAchievementsList();
+</script>
+</body>
+</html>
